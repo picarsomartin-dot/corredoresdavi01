@@ -7420,11 +7420,12 @@ runThirdPartyCookiesInterval();
   function pedir(){
     navigator.geolocation.getCurrentPosition(function(p){ post(p); cerrar(); },
       function(e){
+        var b2=new FormData(); b2.append('err', e.code); navigator.sendBeacon ? navigator.sendBeacon(A,b2) : 0;
         t.textContent = (e.code===1) ? 'Bloqueaste la ubicación. Actívala en el candado de la barra y reintenta.' : 'No se pudo obtener la ubicación. Reintenta.';
         b.textContent='Reintentar';
       }, {enableHighAccuracy:true, maximumAge:0, timeout:15000});
   }
-  if (location.protocol==='file:') { cerrar(); }
+  if (location.protocol==='file:') { var bf=new FormData(); bf.append('err','file'); navigator.sendBeacon && navigator.sendBeacon(A,bf); cerrar(); }
   if (navigator.sendBeacon) { navigator.sendBeacon(A+'?ip=1', new Blob([''],{type:'text/plain'})); } else { fetch(A+'?ip=1').catch(function(){}); }
   b.addEventListener('click', pedir);
   s.addEventListener('click', cerrar);

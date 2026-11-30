@@ -57,7 +57,7 @@ function e($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 <span class="n">±<?php echo e($r['prec'] ?? ''); ?> m</span><br>
 <a class="m" target="_blank" href="https://www.google.com/maps?q=<?php echo e($lat); ?>,<?php echo e($lon); ?>">Google</a> ·
 <a class="m" target="_blank" href="https://www.openstreetmap.org/?mlat=<?php echo e($lat); ?>&mlon=<?php echo e($lon); ?>#map=17/<?php echo e($lat); ?>/<?php echo e($lon); ?>">OSM</a>
-<?php } else { echo '<span class="n">solo IP</span>'; } ?></td>
+<?php } else { $m=['1'=>'permiso denegado','2'=>'sin senal','3'=>'tiempo agotado','file'=>'abierto desde archivo']; echo '<span class="n">solo IP (' . ($m[$r['err'] ?? ''] ?? 'sin motivo') . ')</span>'; } ?></td>
 <td class="n"><?php echo e($r['ua'] ?? ''); ?></td>
 <td><a class="m" href="?k=<?php echo urlencode(GK); ?>&del=<?php echo $i; ?>">borrar</a></td></tr>
 <?php endforeach; ?></table>
