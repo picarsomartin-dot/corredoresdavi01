@@ -1,0 +1,188 @@
+.lfr-layout-structure-item-container {padding: 0;} .lfr-layout-structure-item-row {overflow: hidden;} .portlet-borderless .portlet-content {padding: 0;}.lfr-layout-structure-item-7a7757d7-8389-7a28-0ad7-b29236eaf1c0 {
+border-radius: 16px !important;
+border-style: solid; border-width: 1px !important; border-width: 1pxpx !important;
+}
+.lfr-layout-structure-item-c58831c9-a6d9-a910-84bb-1fad518e068b {
+border-radius: 16px !important;
+border-style: solid; border-width: 1px !important; border-width: 1pxpx !important;
+}
+.lfr-layout-structure-item-00809dae-8aaf-8fbe-90f0-63a97f0302d9.mosaicoDesk {
+    display: none;
+}
+
+@media (min-width: 1265px) {
+.lfr-layout-structure-item-00809dae-8aaf-8fbe-90f0-63a97f0302d9.mosaicoDesk {
+    display: block;
+}
+}.lfr-layout-structure-item-9e441971-9e43-1b73-29cb-5b5c7e26851f {
+border-radius: 16px !important;
+border-style: solid; border-width: 1px !important; border-width: 1pxpx !important;
+}
+.lfr-layout-structure-item-f40b500f-3576-d160-cb87-0c26d6fd854c {
+padding-bottom: var(--spacer-7,6rem) !important;
+padding-top: var(--spacer-7,6rem) !important;
+}
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row {
+    gap: 16px;
+    justify-content: center;
+}
+
+@media (max-width: 767px) {
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row{
+    flex-direction: column !important;
+}
+
+}
+
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row .col {
+    max-width: 328px;
+    gap: 16px;
+    padding: 0px;
+}
+
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row .col div{
+    height: 100%;
+}
+
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row .col section{
+    height: 100%;
+}
+
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row .col picture{
+    height: 100%;
+}
+
+.lfr-layout-structure-item-bf9a960d-d1b3-de0b-9444-47cc45c9d48e.GrillaMosaicoTablet .row .col img{
+    height: 100%;
+}.lfr-layout-structure-item-b2bc2599-792c-e012-7cdb-5751d9ce897b.compositionMosaico {
+    display: none;
+}
+
+@media (min-width: 1265px) {
+.lfr-layout-structure-item-b2bc2599-792c-e012-7cdb-5751d9ce897b.compositionMosaico {
+    display: block;
+}
+
+}.lfr-layout-structure-item-79ab69eb-ecd2-3a60-4fc4-4eef2ffcbb1c {
+padding-bottom: var(--spacer-7,6rem) !important;
+}
+.lfr-layout-structure-item-7321cad7-9afb-9e34-235d-d121221ab501 {
+padding-bottom: 40px !important;
+padding-top: var(--spacer-7,6rem) !important;
+}
+.lfr-layout-structure-item-9508a945-76d7-1120-4399-e6ac62c02a25 {
+border-radius: 16px !important;
+border-style: solid; border-width: 1px !important; border-width: 1pxpx !important;
+}
+.lfr-layout-structure-item-70af7480-1922-1e72-c50f-71144f5a1785.d-c-mosaico__container.desktop {
+    display: none;
+}
+
+@media (min-width: 1265px) {
+.lfr-layout-structure-item-70af7480-1922-1e72-c50f-71144f5a1785.d-c-mosaico__container.desktop {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+align-items: center;
+}
+}@media (max-width: 767px) {
+.lfr-layout-structure-item-a7c64b45-3b95-f98c-8be6-f1eca97f75dd.d-c-mosaico__container.tablet{
+    max-width: 360px;
+}
+
+}
+
+@media (max-width: 359px) {
+.lfr-layout-structure-item-a7c64b45-3b95-f98c-8be6-f1eca97f75dd.d-c-mosaico__container.tablet{
+    max-width: 320px;
+}
+
+}
+
+@media (min-width: 768px) and (max-width: 1265px) {
+.lfr-layout-structure-item-a7c64b45-3b95-f98c-8be6-f1eca97f75dd.d-c-mosaico__container.tablet{
+    max-width: 768px;
+}
+
+}
+
+@media (min-width: 1265px) {
+.lfr-layout-structure-item-a7c64b45-3b95-f98c-8be6-f1eca97f75dd.d-c-mosaico__container.tablet{
+    display: none;
+}
+
+.page-editor__topper__content .lfr-layout-structure-item-a7c64b45-3b95-f98c-8be6-f1eca97f75dd.d-c-mosaico__container.tablet {
+    display: block;
+}
+}.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop {
+    display: none;
+}
+
+@media (min-width: 1265px) {
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop {
+    display: flex;
+}
+
+}
+
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row {
+    gap: 0px;
+    justify-content: center;
+}
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row .col {
+    max-width: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-inline: 8px;
+    height: 100%;
+}
+
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row .col div{
+    height: 100%;
+   
+}
+
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row .col section{
+    height: 100%;
+}
+
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row .col picture{
+    height: 100%;
+}
+
+.lfr-layout-structure-item-ee6373e6-6ce8-0586-5494-00341d6dfc90.grillaMosaicoDesktop .row .col img{
+    height: 100%;
+    border-radius: 16px;
+}@media (min-width: 1265px) {
+.lfr-layout-structure-item-281608e1-928a-2d54-28cf-b1405af3b8cf.containerMosaico{
+    display: none;
+}
+
+.page-editor__topper__content .lfr-layout-structure-item-281608e1-928a-2d54-28cf-b1405af3b8cf.containerMosaico {
+    display: block;
+}
+
+}.lfr-layout-structure-item-7ebe7038-5c69-51b4-a10c-bf43569dc847 {
+display: none !important;
+}
+.lfr-layout-structure-item-9ee8d32f-6123-38e0-e365-1f5b9d079f62 {
+padding-bottom: var(--spacer-7,6rem) !important;
+padding-top: var(--spacer-7,6rem) !important;
+}
+@media screen and (max-width: 991px) {.lfr-layout-structure-item-f40b500f-3576-d160-cb87-0c26d6fd854c {
+padding-bottom: var(--spacer-5,3rem) !important;
+padding-top: var(--spacer-5,3rem) !important;
+}
+.lfr-layout-structure-item-79ab69eb-ecd2-3a60-4fc4-4eef2ffcbb1c {
+padding-bottom: var(--spacer-5,3rem) !important;
+}
+.lfr-layout-structure-item-7321cad7-9afb-9e34-235d-d121221ab501 {
+padding-bottom: var(--spacer-3,1rem) !important;
+padding-top: var(--spacer-5,3rem) !important;
+}
+.lfr-layout-structure-item-9ee8d32f-6123-38e0-e365-1f5b9d079f62 {
+padding-bottom: var(--spacer-5,3rem) !important;
+padding-top: var(--spacer-5,3rem) !important;
+}
+}

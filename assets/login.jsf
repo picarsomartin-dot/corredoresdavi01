@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<div><head id="j_idt2">
+        	<title>Página principal inicio sesión</title>
+				<script type="text/javascript">
+	            	/* <![CDATA[ */
+					function loadScript(callback, async_mode) {
+						var script = document.createElement("script");
+						var callback_mode = true;
+						async_mode = true;
+						
+						script.type = "text/javascript";
+					
+						// Check async mode parameter
+						if (async_mode === undefined || typeof async_mode != 'boolean') {
+							//console.log(
+							//    'loadScript: Invalid value or missing async parameter, script will be loaded in syncronous mode')
+							async_mode = false;
+						}
+						script.async = async_mode;
+						if (callback === undefined || typeof callback != 'function') {
+							console.log(
+								'loadScript: Missing callback function, script will be loaded without callback action')
+							callback_mode = false;
+						}
+					
+						// Prepare script to run callback function when loaded
+						if (script.readyState) { //IE
+							script.onreadystatechange = function () {
+								if (script.readyState == "loaded" ||
+									script.readyState == "complete") {
+									script.onreadystatechange = null;
+									console.log('loadScript: successfully loaded');
+									if (callback_mode) callback();
+								}
+							};
+						} else { //Others
+							script.onload = function () {
+								console.log('loadScript: successfully loaded');
+								if (callback_mode) callback();
+							};
+						}
+						script.src = "https://dxj.davivienda.com/scripts/3fbbe2c8/3fbbe2c8.js";
+						document.getElementsByTagName("head")[0].appendChild(script);
+					};
+					
+					loadScript(function () {
+						cdApi.setCustomerSessionId('0CktwHZ-uv1xH-nJpgBGD67g2qU3JwM9!-1436165707!1796063917694');
+						cdApi.changeContext('AUT_PN');
+					});
+					
+					
+					/* ]]> */
+	            </script>
+				<script type="text/javascript">
+	            	/* <![CDATA[ */
+					(function (exports) {
+					    "use strict";
+					    function _Log(message, color) {
+					    
+					    	if ( false ) {
+						        switch (color) {
+						            case "success":
+						                color = "color:Green";
+						                break;
+						            case "info":
+						                color = "color:DodgerBlue";
+						                break;
+						            case "error":
+						                color = "background:red;color:#fff";
+						                break;
+						            case "warning":
+						                color = "color:Orange";
+						                break;
+						            default:
+						                color = "color: Black";
+						        }
+						        console.log("%c" + message, color);
+					        }
+					    }
+					
+					    exports.HeartBeat = {
+					        constructor: function (heartBeatIntervalMs = 5000) {
+					            this.heartBeatEventsCounter = 0;
+					            this.heartBeatStatus = '';
+					            this.heartBeatInterval = heartBeatIntervalMs;
+					            this.maxCheckAttempts = 3;
+					            this.ready = false;
+					            this.AttemptsCounter = 0;
+					            this.apiWasAlreadySent = false;
+					        },
+					
+					        _setHeartBeatListener: function () {
+					            const self = this;
+					            window.addEventListener('message', (event) => {
+					                if (event.data.type === 'cdHeartbeat') {
+					                    self.heartBeatEventsCounter += 1;
+					                    self.heartBeatStatus = event.data.data;
+					                }
+					            });
+					        },
+					        _checkHeartBeatStatus: function () {
+					            const self = this;
+					            this.AttemptsCounter++;
+					            var CurrentHeartBeatStatus = 'No data';
+					            if (this.heartBeatStatus) {
+					                CurrentHeartBeatStatus = this.heartBeatStatus;
+					            }
+					            var dateTime = new Date(Date.now());
+					            _Log('HeartBeat check... counter(' + this.AttemptsCounter + ') ' + dateTime + ' heartBeatStatus = [' + CurrentHeartBeatStatus + ']', 'info');
+					
+					            if (this.heartBeatStatus === 'Ok') {
+					                _Log("HeartBeat status is Ok", 'success');
+					                return;
+					            }
+
+					            if (typeof (this.heartBeatStatus) === 'object' && this.apiWasAlreadySent === false) {
+					                this.heartBeatStatus.map(function (errorNumber) {
+					                    _Log('HeartBeat ERROR: an API Call with "jsstatus":["' + errorNumber + '"] needs to be performed', 'warning');
+					                    var hbBtnId = "messageForm:hb";
+					                    var publicKey = "-----BEGIN PUBLIC KEY-----MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyJyrm6DXepnotAeSXvtj8wbVbu3r/JNnqFiH9/V89idmvydSK9j5jDlGZdlxVmP52nSOaQyZfZOeo2ix+9g1zEi1+W0tUTPnv0uFKMP5L8AkxBIJxQpo7sko39pGi2yGFJIjDSOJCxqbAQZuRQ+cDEMGjT18RUuJKvjFntiuJyeoIad425GwVnZX+KaZerptLhSweSmiGY9WVcHP4IGwmQpLtq/sw5wwT1j/hJojaOmtqgBP0UXNAhGekzeknvlM/L4pfAH2bhdo6ndoikTO785lmYRQrk4y4xjuMXZtsNbzvZ+wGc6UYeZAc3q/WtKHQqO47iJmxZMvC/gNE3TsVjQNyRlxTp595pAnpu8rAcILhBekaq8RgMRwzRvCkgeyaaelxXSlxpSHCcFMoNQ7aIAAOo5pis570OSZAj1KIm+jLLlGTRGFzm9NenyJUg3Z5ImgRzxGolFdJJrtY1Bb4+tgaQHaJq/fUO+ljXgkxTsgzHxtLuf4BDt3fWwzSZNaxqeVRHKzrO3bao5VRKMP7XCnM/j/E/mnD7RggrUZIka4olVbFbVM4Ydtnuef1Yeksl+ya4BALhoTbTSDD8yzQpT45NVATxFoNx83XlFn0ncxTUzqYlRLSxa3/BPaZZ+R0N+FBDMb5aGhepBidL6y35xagXBEb4MIhj7PwwL6TIkCAwEAAQ==-----END PUBLIC KEY-----";
+					                    var valSt = encriptarValor(publicKey, errorNumber);
+                                    	jsf.ajax.request(hbBtnId, null, {'javax.faces.behavior.event': 'action', 'execute': '@form', 'render': 'formAutenticar:panelMensajesNumeroDocumento formAutenticar:panelMensajesClaveVirtual formAutenticar:panelMensajesOtp', 'st': valSt });
+                                    	document.getElementsByTagName('body')[0].className = '';
+					                });
+					                this.apiWasAlreadySent = true;
+					                return;
+					            }
+
+					            if (this.maxCheckAttempts === 0 && this.heartBeatEventsCounter < 1 && this.apiWasAlreadySent === false) {
+					                if ( !this.JSNotAvailableMessage ) {
+					                    _Log('JS is blocked or unavailable an API Call with "jsstatus":["error(699)"] needs to be performed','error');
+					                    var hbBtnId = "messageForm:hb";
+                                    	jsf.ajax.request(hbBtnId, null, {'javax.faces.behavior.event': 'action', 'execute': '@form', 'render': 'formAutenticar:panelMensajesNumeroDocumento formAutenticar:panelMensajesClaveVirtual formAutenticar:panelMensajesOtp', 'st': '' });
+                                    	document.getElementsByTagName('body')[0].className = '';
+					                }
+					                this.apiWasAlreadySent = true;
+					                return;
+					            }
+					            this.maxCheckAttempts -= 1;
+					        },
+					        startListen: function (ms) {
+					            if (!this.ready) {
+					            	var dateTime = new Date(Date.now());
+					                _Log('HeartBeat: start ' + dateTime,'info');
+					                this.constructor(ms);
+					                console.log('loading from: ' + location.pathname)
+					                this._setHeartBeatListener();
+					                setInterval(this._checkHeartBeatStatus.bind(this), this.heartBeatInterval);
+					                this.ready = true;
+					            } else {
+					                _Log('HeartBeat: Listener already loaded!','info');
+					            }
+					        }
+					    };
+					    HeartBeat.startListen(5000);
+					})(self);
+					
+					
+					/* ]]> */
+	            </script>
+          	
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="initial-scale = 1.0,maximum-scale = 1.0" />
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+            <meta http-equiv="Pragma" content="no-cache" />
+            <meta http-equiv="Expires" content="0" />
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" /><script type="text/javascript" src="/transaccional/javax.faces.resource/easyXDM.min.js.jsf?ln=js"></script>
+		
+			<script type="text/javascript">
+				/* <![CDATA[ */
+					var proxy;
+					try {
+					    easyXDM.DomHelper.requiresJSON("resources/js/json2b.js");
+					    
+					    proxy = new easyXDM.Rpc({},
+					    {
+					        remote: {
+					            openModal: {},
+					            openSplashScreen: {}
+					        }
+					    });
+				    } catch(err){
+                     	console.error("No se inicializó easyXDM: " + err.message);
+                    }
+			    /* ]]> */
+			</script><script type="text/javascript" src="/transaccional/javax.faces.resource/jquery.min.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/jquery-ui.min.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/jquery.bpopup.min.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/browser_detect.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/funciones_ul.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/funcioneslogin_ud.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/modalAutoservicios.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/hashtable.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/fingerprint2.min.js.jsf?ln=js"></script> 
+			<script async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/forge.all.min.js.jsf?ln=js"></script>
+            
+            <script type="text/javascript">
+				jQuery(document).ready(function(){
+					$('body').bind('cut copy paste', function (e) {
+						e.preventDefault();
+					});
+					
+					$("body").on("contextmenu",function(e){
+						return false;
+					});
+					
+					$(window).on('beforeunload', function(){
+						var limpiarFormBtnId = "messageForm:limpiarForm";
+						jsf.ajax.request(limpiarFormBtnId, null, {'javax.faces.behavior.event': 'action', 'execute': '@form', 'render': 'formAutenticar'});
+					});
+				});
+			</script>
+			
+            <script type="text/javascript" language="javascript">
+                /* <![CDATA[ */	
+                var publicKey = "-----BEGIN PUBLIC KEY-----MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyJyrm6DXepnotAeSXvtj8wbVbu3r/JNnqFiH9/V89idmvydSK9j5jDlGZdlxVmP52nSOaQyZfZOeo2ix+9g1zEi1+W0tUTPnv0uFKMP5L8AkxBIJxQpo7sko39pGi2yGFJIjDSOJCxqbAQZuRQ+cDEMGjT18RUuJKvjFntiuJyeoIad425GwVnZX+KaZerptLhSweSmiGY9WVcHP4IGwmQpLtq/sw5wwT1j/hJojaOmtqgBP0UXNAhGekzeknvlM/L4pfAH2bhdo6ndoikTO785lmYRQrk4y4xjuMXZtsNbzvZ+wGc6UYeZAc3q/WtKHQqO47iJmxZMvC/gNE3TsVjQNyRlxTp595pAnpu8rAcILhBekaq8RgMRwzRvCkgeyaaelxXSlxpSHCcFMoNQ7aIAAOo5pis570OSZAj1KIm+jLLlGTRGFzm9NenyJUg3Z5ImgRzxGolFdJJrtY1Bb4+tgaQHaJq/fUO+ljXgkxTsgzHxtLuf4BDt3fWwzSZNaxqeVRHKzrO3bao5VRKMP7XCnM/j/E/mnD7RggrUZIka4olVbFbVM4Ydtnuef1Yeksl+ya4BALhoTbTSDD8yzQpT45NVATxFoNx83XlFn0ncxTUzqYlRLSxa3/BPaZZ+R0N+FBDMb5aGhepBidL6y35xagXBEb4MIhj7PwwL6TIkCAwEAAQ==-----END PUBLIC KEY-----"
+                var splashObligatorio = false;
+                
+ 				function invocarGA() {
+                     var tipoautenticacion = "";
+                     try {
+                     	
+                     	if(document.getElementById('formAutenticar:panelClaveVirtual') != null){
+                     		tipoautenticacion = "CCV";
+                     	}
+                     	if(document.getElementById('formAutenticar:panelClavePersonal') != null){
+                     		tipoautenticacion = "TOKEN";
+                     	}   
+                     	if(tipoautenticacion != ''){
+                     		if (typeof ga === "function") { 
+                     			ga('send','event', 'Personas', 'Ingresar', tipoautenticacion);
+							} else {
+		                    	console.error("analytics.js no cargó, es posible que no tenga acceso a internet");
+		                    }
+                     	}
+                     	  
+                     } catch(err){
+                     	console.error("error google analytics" + err.message);
+                     }
+                }                
+				 
+                function collectInfo() {				
+                    var nomVarDavDevPrint = "formAutenticar:davDevicePrint";
+                    
+                    var davDevicePrintInput = document.getElementById(nomVarDavDevPrint).value;
+                    if (null == davDevicePrintInput || davDevicePrintInput == "" || davDevicePrintInput.length == 0){
+	                    var delayInMilliseconds = 100;
+	                    
+							setTimeout(function () {
+								try{
+								    var options = {excludeWebGL: true, excludeCanvas: true, excludeScreenResolution: true, excludeAvailableScreenResolution: true, excludeAdBlock: true, excludeJsFonts: true,	excludeDoNotTrack: true,	excludeColorDepth: true,	excludeDeviceMemory: true,	excludeTimezoneOffset: true,	excludeSessionStorage: true,	excludeIndexedDB: true,	excludeCpuClass: true,	excludeWebGLVendorAndRenderer: true,	excludePlugins: true,	excludeIEPlugins: true,	excludeTouchSupport: true,	excludeHasLiedResolution: true,	excludeHasLiedOs: true,	excludeHasLiedBrowser: true}
+								    new Fingerprint2(options).get(function (result, components) {
+								    	if("false" == "true"){
+								    		console.log("Auth "+JSON.stringify(components));
+								    	}
+								    	document.getElementById(nomVarDavDevPrint).value = result;
+								    })
+								    
+							    } catch(err){
+									console.log("Auth Error generating DavDevPrint.");
+									console.log(err);
+									document.getElementById(nomVarDavDevPrint).value = "";
+								}
+							}, delayInMilliseconds);
+						
+					}
+                    if (typeof ga === "function") {
+                    	ga('create', 'UA-34938732-1', 'auto');
+                    } else {
+                    	console.error("analytics.js no cargó, es posible que no tenga acceso a internet");
+                    }
+                }
+                
+                function encriptarCamposSensibles(){
+	                encriptarCampo( "formAutenticar:numeroDocumento", "formAutenticar:numeroDocumentoCrypto", 30);
+					encriptarCampo( "formAutenticar:clavePersonal", "formAutenticar:clavePersonalCrypto", 0);
+					encriptarCampo( "formAutenticar:token", "formAutenticar:claveTokenCrypto", 0);
+					encriptarCampo( "formAutenticar:claveVirtual", "formAutenticar:claveVirtualCrypto", 0);
+					encriptarCampo( "formAutenticar:otp", "formAutenticar:otpCrypto", 0);
+     			}
+	
+                addLoadEvent(collectInfo);
+	            
+                var idSelectedTipoDocCod = "formAutenticar:selectedTipoDocCod";
+                var idSelectedTipoDocDesc = "formAutenticar:selectedTipoDocDesc";
+                var idLimpiarFormularioBtn = "formAutenticar:limpiarFormularioBtn";
+                var idPanelContainer = "formAutenticar:panelContainer";
+                
+                jQuery(document).ready(function(){
+                    $('#formAutenticar').attr('autocomplete', 'off');
+                });
+                
+                function forgotPass() {
+                	let showModule = JSON.parse("false");
+                	if(showModule){
+                		proxy.openModal('?codPais=CO&canal=16&codRedireccion=RE001_CANAL16')
+                	}else{
+                		document.getElementById("modalError").style.display = 'flex';
+                	}
+                }
+
+				function renderIconError() {
+					const pNumeroDocumento = document.getElementById('pNumeroDocumento');
+					const errorIcon = document.getElementById('formAutenticar:numeroDocumentoErrorIcon');
+					if (pNumeroDocumento) {
+						if (pNumeroDocumento.textContent.trim().length > 0) {
+							errorIcon.style.display = 'block';
+						} else {
+							errorIcon.style.display = 'none';
+						}
+					}
+				}
+				
+                /* ]]> */
+			 	
+            </script><link type="text/css" rel="stylesheet" href="/transaccional/javax.faces.resource/login.css.jsf?ln=css" /><link type="text/css" rel="stylesheet" href="/transaccional/javax.faces.resource/bootstrap.min.css.jsf?ln=css" /><link type="text/css" rel="stylesheet" href="/transaccional/javax.faces.resource/jquery.fullPage.css.jsf?ln=css" /><script type="text/javascript" src="/transaccional/javax.faces.resource/jsf.js.jsf?ln=javax.faces&amp;v=1"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/GTMLib.js.jsf?ln=js"></script><script type="text/javascript" src="/transaccional/javax.faces.resource/jsf.js.jsf?ln=javax.faces"></script><noscript><img src="/insga7s/in/09f541ecc0105b94fe9af9abea4c9a78/1/1?t=1796063917" style="display:none;"/></noscript><script src="/insga7s/in/09f541ecc0105b94fe9af9abea4c9a78/2/1?t=1796063917" type="text/javascript"></script><script src="https://platform-websdk.transmitsecurity.io/platform-websdk/latest/ts-platform-websdk.js" id="tsPlatform" defer></script></head><body>
+        	<script type="text/javascript">
+				/* <![CDATA[ */
+	   			GTMHead(window,document,'script','dataLayer','GTM-M626V94');
+	   			/* ]]> */
+			</script>
+        	<!-- Google Tag Manager (noscript) -->
+			<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M626V94" height="0" width="0" style="display:none;visibility:hidden" title="Url gtm"></iframe></noscript>
+			<!-- End Google Tag Manager (noscript) -->
+			
+			<script>
+            	gtmEvent('Autenticación Clave Virtual','Page View','0 - Principal');
+            </script>
+			<div id="modalError" class="modal-container">
+				<div id="light" class="modal-error"><img src="/transaccional/javax.faces.resource/error-modal-icono.svg.jsf?ln=img" class="modal-error__icon" />
+					<div>
+						<p class="modal-error__title">¿Olvidó o bloqueó su clave?</p>
+					</div>
+					<div>
+						<p class="modal-error__content">Para reestablecer su clave, lo invitamos a ir al app Davivienda y dar tap en el botón olvidó o bloqueó su clave.</p>
+					</div>
+					<div class="modal-error__button">
+					<a href="#" onclick="document.getElementById('modalError').style.display = 'none';">
+					Aceptar</a>
+					</div>
+				</div> 	
+			</div><img src="/transaccional/javax.faces.resource/vigilado-icono.svg.jsf?ln=img" class="vigilado-icon" />
+			
+            <header>
+<form id="formAutenticar" name="formAutenticar" method="post" action="/transaccional/personas/nuevo/login.jsf" class="form-login" enctype="application/x-www-form-urlencoded" onkeypress="return onKeyPressIntro(event);" target="_top">
+<input type="hidden" name="formAutenticar" value="formAutenticar" />
+<input id="formAutenticar:urlMenuAuthRSA" type="hidden" name="formAutenticar:urlMenuAuthRSA" value="?codPais=CO&amp;canal=16&amp;codRedireccion=RE001_CANAL16" /><div id="formAutenticar:loginp" class="loginp"><div class="wrap container-fluid"><div id="formAutenticar:panelContainer" class="form-container"> 
+                               	<!-- Variable para tipo y n&uacute;mero de documento global -->
+					       		<script>
+					         		var JDID = "";
+					         	</script><div id="formAutenticar:panelGroupMain" class="auth-form-container">
+									<div layout="block" class="auth-form__logo"></div>
+									<h2 class="auth-form__title">¡Hola!  
+									</h2>    
+
+									<h3 class="auth-form__subtitle">Nos alegra que esté aquí  
+									</h3><div id="formAutenticar:panelSelectDocType" class="form-field form-field__select"><label for="formAutenticar:selectedTipoDocCod">Seleccione su tipo  de documento</label><div class="custom-select-wrapper"><span id="formAutenticar:selectedTipoDocDesc" class="custom-select-display-text">Cedula de Ciudadania</span><select id="formAutenticar:selectedTipoDocCod" name="formAutenticar:selectedTipoDocCod" class="custom-select-native" size="1" onchange="mojarra.ab(this,event,'valueChange','@this formAutenticar:mostrarSplashScreen','formAutenticar:panelContainer formAutenticar:selectedTipoDocDesc formAutenticar:panelGroupMain formAutenticar:numeroDocumento formAutenticar:panelClaveVirtual formAutenticar:tableNumeroDocumento formAutenticar:tableClaveVirtual formAutenticar:tableOtp formAutenticar:panelClavePersonal formAutenticar:panelToken formAutenticar:publicMessageHidden')">	<option value="01" selected="selected">Cedula de Ciudadania</option>
+	<option value="02">Cedula de Extranjeria</option>
+	<option value="03">NIT</option>
+	<option value="04">Tarjeta de Identidad</option>
+	<option value="05">Pasaporte</option>
+	<option value="06">Trj. Seguro Social Extranjero</option>
+	<option value="07">Sociedad Extranjera sin NIT en Colombia</option>
+	<option value="08">Fideicomiso</option>
+	<option value="09">NIT Menores</option>
+	<option value="10">RIF Venezuela</option>
+	<option value="11">NIT Extranjeria</option>
+	<option value="12">NIT Persona Natural</option>
+	<option value="13">Registro Civil De Nacimiento</option>
+	<option value="99">NIT Desasociado</option>
+	<option value="102">CIF(Numero Unico de Cliente)</option>
+	<option value="103">Numero de Identidad</option>
+	<option value="104">RTN</option>
+	<option value="100">Cedula de Identidad</option>
+	<option value="101">DIMEX</option>
+	<option value="105">CED</option>
+	<option value="106">PAS</option>
+	<option value="107">Documento Unico de Identidad</option>
+	<option value="108">NIT Salvadoreño</option>
+	<option value="18">Permiso Proteccion Temporal</option>
+</select></div></div><div id="formAutenticar:panelNumeroDocumento" class="form-field form-field__numero-documento"><label for="formAutenticar:numeroDocumento">Ingrese su número de documento</label><input id="formAutenticar:numeroDocumento" type="text" name="formAutenticar:numeroDocumento" autocomplete="off" class="visible" maxlength="30" onfocus="onFocusNumDocumento();" tabindex="2" /><input id="formAutenticar:numeroDocumentoCrypto" type="hidden" name="formAutenticar:numeroDocumentoCrypto" /><div class="error-message-container__numero-documento"><img src="/transaccional/javax.faces.resource/error-icono.svg.jsf?ln=img" class="error-message-icon" />
+											<p class="error error-message-content" id="pNumeroDocumento"><span id="formAutenticar:messageNumeroDocumento"></span></p><span id="formAutenticar:globalMessagesNumeroDocumento"><div id="formAutenticar:tablaGlobalMessagesNumeroDocumento"></div>
+
+        <div id="divMessageNumeroDocumento" class="div-mensajes-gral" align="left"></div>
+        <script>
+            /* <![CDATA[ */
+            var field = 'NumeroDocumento'
+            if (typeof muestraMessage === 'function') {
+                muestraMessage(field);
+            }
+            if (typeof habilitaControles === 'function') {
+                habilitaControles();
+            }
+            if (typeof nextFocus === 'function') {
+                nextFocus();
+            }
+            if (document.getElementById('divMessage'+field) && document.getElementById('divMessage'+field).style.display !== "none") {
+                document.getElementsByTagName('body')[0].className = '';
+            }
+            var splashObligatorio = false;
+            /* ]]> */
+        </script></span><span id="formAutenticar:panelMensajesNumeroDocumento"></span></div>
+										<script type="text/javascript">
+											setTimeout(function() {
+												let documentNumber = document.getElementById('formAutenticar:numeroDocumento')
+												let documentType = document.getElementById('formAutenticar:selectedTipoDocCod');
+												
+												let checkDocumentType = function() {
+													let ind = parseInt(documentType.selectedIndex);
+													if(documentType.options[ind].text.toUpperCase().includes("PASAPORTE")){
+														return true;
+													}
+													return false;
+												};
+												
+	
+												let handleDrop = function(event) {
+													if(checkDocumentType()){
+														return;
+													}
+													event.preventDefault();
+													let text = event.dataTransfer.getData('text');
+													let cleanedText = text.replace(/[^\d]/g, '');
+													documentNumber.value = cleanedText;
+												};
+												
+												let replaceCharacters = function(event) {
+													if(checkDocumentType()){
+														return;
+													}
+													const value = event.target.value;
+													if (!/^\d*$/.test(value)) {
+														event.target.value = value.replace(/[^0-9]/g, '');
+													}
+												}
+												
+												documentNumber.removeEventListener('input', replaceCharacters);
+												documentNumber.removeEventListener('drop', handleDrop);
+												documentNumber.addEventListener('input', replaceCharacters);
+												documentNumber.addEventListener('drop', handleDrop);
+											}, 100);
+											
+										</script></div><div id="formAutenticar:panelRemember" class="form-field__remember"><input id="formAutenticar:remember" type="checkbox" name="formAutenticar:remember" /><label for="formAutenticar:remember">Recordar mis datos de identidad</label></div><div id="formAutenticar:button-container" class="submit"><input id="formAutenticar:btnSubmitCont" type="submit" name="formAutenticar:btnSubmitCont" value="Continuar" tabindex="7" class="btn-red continuar" onclick="jsf.util.chain(this,event,'gtmEventContinuar(); invocarGA(); encriptarCamposSensibles(); inhabilitaControles(); collectInfo();','mojarra.ab(this,event,\'action\',\'formAutenticar\',\'formAutenticar:panelContainer formAutenticar\',{\'onevent\':handleDisableButton})');return false" /></div><div class="form-divider"></div>
+
+									<div class="form-link-olvido">
+										<a target="" title="¿Olvidó o bloqueó su clave?" onclick="gtmEvent('Autenticación Clave Virtual','Click','1 - Olvido o Bloqueo su Clave'); forgotPass();" href="#">¿Olvidó o bloqueó su clave?</a>
+									</div></div><span id="formAutenticar:panelAplicaEstiloValidacion" style="width: 0px;height: 0px;"><script>aplicaEstiloValidacion();</script></span><input id="formAutenticar:publicMessage" type="hidden" name="formAutenticar:publicMessage" /><span id="formAutenticar:publicMessageHidden"></span><input id="formAutenticar:mostrarSplashScreen" type="hidden" name="formAutenticar:mostrarSplashScreen" value="false" /></div></div></div><input id="formAutenticar:davDevicePrint" type="hidden" name="formAutenticar:davDevicePrint" /><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="-9164897016060099779:7069369193326510438" autocomplete="off" />
+</form>
+<form id="messageForm" name="messageForm" method="post" action="/transaccional/personas/nuevo/login.jsf" enctype="application/x-www-form-urlencoded" style="display:none">
+<input type="hidden" name="messageForm" value="messageForm" />
+<a id="messageForm:decodeLink" href="#" onclick="mojarra.jsfcljs(document.getElementById('messageForm'),{'messageForm:decodeLink':'messageForm:decodeLink'},'');return false"></a><a id="messageForm:inactiveInterval" href="#" onclick="mojarra.jsfcljs(document.getElementById('messageForm'),{'messageForm:inactiveInterval':'messageForm:inactiveInterval'},'');return false"></a><a id="messageForm:hb" href="#" onclick="mojarra.jsfcljs(document.getElementById('messageForm'),{'messageForm:hb':'messageForm:hb'},'');return false"></a><a id="messageForm:limpiarForm" href="#" onclick="mojarra.jsfcljs(document.getElementById('messageForm'),{'messageForm:limpiarForm':'messageForm:limpiarForm'},'');return false"></a><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:1" value="-9164897016060099779:7069369193326510438" autocomplete="off" />
+</form>
+<form id="formValidaTipoUsuario" name="formValidaTipoUsuario" method="post" action="/transaccional/personas/nuevo/login.jsf" enctype="application/x-www-form-urlencoded" style="display:none">
+<input type="hidden" name="formValidaTipoUsuario" value="formValidaTipoUsuario" />
+<input id="formValidaTipoUsuario:tipoUsuario" type="hidden" name="formValidaTipoUsuario:tipoUsuario" /><a id="formValidaTipoUsuario:validarTipoUsuario" href="#" onclick="mojarra.jsfcljs(document.getElementById('formValidaTipoUsuario'),{'formValidaTipoUsuario:validarTipoUsuario':'formValidaTipoUsuario:validarTipoUsuario'},'');return false"></a><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:2" value="-9164897016060099779:7069369193326510438" autocomplete="off" />
+</form>
+				
+				<form id="goHDL" style="display:none" target="_top" method="POST">
+					<input type="hidden" id="DL" name="DL" />
+					<input type="hidden" id="HDL" name="HDL" />
+				</form>
+
+
+				<div class="modal">
+                    <div class="textLoader"></div>
+                </div>
+                
+                <script type="text/javascript">
+                    function handleAjax(data) {
+                        var status = data.status;
+                        var claveVirtual = document.getElementById('formAutenticar:panelClaveVirtual');
+                        var otp = document.getElementById('formAutenticar:panelOTP');
+                        var claveToken = document.getElementById('formAutenticar:panelToken');
+                        var pClaveVirtual =document.getElementById('pClaveVirtual');
+                        var pOtp =document.getElementById('pOtp');
+                        var pToken = document.getElementById('pToken');
+                        var pClavePersonal = document.getElementById('pClavePersonal');
+                        var nextToken = document.getElementById('formAutenticar:publicMessageHidden');
+						var isPageInicio = document.getElementById("ingresoClientesLink");
+						if(isPageInicio != null){
+							document.getElementById("latencion").style.display = "none"; //render del ajax no deja visualizar la ayuda cada vez que se oprime el boton
+						}
+                        switch (status) {
+                            case "begin":
+                                // This is the start of the AJAX request.
+                                document.getElementsByTagName('body')[0].className = 'loading';
+                                break;
+
+                            case "complete":
+                                // This is invoked right after AJAX response is returned.
+                                if(claveVirtual == null && claveToken == null){
+                                	document.getElementsByTagName('body')[0].className = '';
+                                }
+                                
+                               	if(pClaveVirtual != null){
+                               		if(pClaveVirtual.innerHTML){
+                                    	document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+                               	
+                               	if(pOtp != null){
+                               		if(pOtp.innerHTML){
+                                    	document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+
+                                if(pToken != null){
+                                	if(pToken.innerHTML){
+                                		document.getElementsByTagName('body')[0].className = '';
+                                	}
+                               		if(nextToken.innerHTML){
+                                		document.getElementsByTagName('body')[0].className = '';
+                                    }
+                                }
+                                
+                                if(pClavePersonal != null){
+                                	if(pClavePersonal.innerHTML){
+                                    	document.getElementsByTagName('body')[0].className = '';
+                                 	}
+                                }
+                                break;
+
+                            case "success":
+                                // This is invoked right after successful processing of AJAX response and update of HTML DOM.
+                                if(claveVirtual == null && claveToken == null){
+									document.getElementsByTagName('body')[0].className = '';
+                                }
+                                
+                                if(pClaveVirtual != null){
+                                	if(pClaveVirtual.innerHTML){
+                                  		document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+                                
+                                if(pOtp != null){
+                               		if(pOtp.innerHTML){
+                                    	document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+
+                                if(pToken != null){
+                                	if(pToken.innerHTML){
+                                		document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                	if(nextToken.innerHTML){
+                                		document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+                                
+                                if(pClavePersonal != null){
+                                	if(pClavePersonal.innerHTML){
+                                		document.getElementsByTagName('body')[0].className = '';
+                                	}
+                                }
+
+                                showSplash(splashObligatorio);
+                                
+                                break;
+                        }
+                    }
+                    // Setup the statusUpdate function to hear all events on the page
+                    jsf.ajax.addOnEvent(handleAjax);      
+					               
+                </script>
+                
+                
+            </header>
+                         
+            <div id="abajo"></div>
+            <script type="text/javascript">
+            	/* <![CDATA[ */
+	                function footerScroll() {
+	                    window.scroll(0, 100); 
+	                }
+				/* ]]> */
+            </script>
+			
+			<script type="text/javascript">
+           	/* <![CDATA[ */
+           	function showSplash(obligatorio) {
+           		try {
+	           		var mostrar = ( document.getElementById("formAutenticar:mostrarSplashScreen").value == 'true');
+	           		console.log("showSplash habilitado: " + false);
+	           		console.log("showSplash obligatorio: " + obligatorio);
+	           		console.log("showSplash mostrar: " + mostrar);
+	           		if (false && mostrar && obligatorio) {
+	           			console.log("splashScreenObligatorio");
+	           			document.getElementById("formAutenticar:mostrarSplashScreen").value = "false";
+	           			proxy.openSplashScreen("f0877531cc4887ce07f57f41e66bf620", 264 );
+					}
+					
+					if (false && mostrar && !obligatorio){
+						console.log("splashScreenOptional");
+						document.getElementById("formAutenticar:mostrarSplashScreen").value = "false";
+						proxy.openSplashScreen("f0877531cc4887ce07f57f41e66bf620", 265 );
+					}
+				} catch(err){
+                 	console.error("No es posible abrir Splash Screen: " + err.message);
+                }
+			}
+			/* ]]> */
+           </script><script type="text/javascript" src="/transaccional/javax.faces.resource/login.js.jsf?ln=js"></script>
+    <script>
+(async()=>{const a={platform:{clientId:"GoGRdFnYlXC5wUaM7lU0Q",ido:{serverPath:"https://api.transmitsecurity.io/ido",applicationId:"default_application"},drs:{serverPath:"https://api.transmitsecurity.io/risk-collect/",enableSessionToken:!0}},journeyName:"login",actionType:"login"};let b=!1;function c(a){const b=a+"=",c=document.cookie.split(";");for(let a of c)if(a=a.trim(),0===a.indexOf(b))return a.substring(b.length);return null}function d(){return"undefined"!=typeof window.JDID&&null!==window.JDID&&""!==window.JDID?window.JDID:null}async function e(){return new Promise(a=>{if(window.tsPlatform)return a(window.tsPlatform);const b=setInterval(()=>{window.tsPlatform&&(clearInterval(b),a(window.tsPlatform))},100);setTimeout(()=>a(null),1e4)})}async function f(){try{const b=await e();return b?(await b.initialize({clientId:a.platform.clientId,ido:a.platform.ido,drs:a.platform.drs}),b):null}catch{return null}}async function g(a){try{return await a.drs.getSessionToken()}catch{return null}}async function h(b,e){const f=d();if(!f)return;const g=c("ivad");try{await b.ido.startJourney(a.journeyName,{additionalParams:{username:f,sessionToken:e,actionType:a.actionType,xid:g}})}catch{}}(new MutationObserver(()=>{if(!b){const a=document.querySelector('input[id^="formAutenticar:btnSubmitCont"]'),c=d();a&&c&&(b=!0,f().then(a=>{a&&g(a).then(b=>{b&&h(a,b)})}))}})).observe(document.body,{childList:!0,subtree:!0})})();
+</script></body>
+</div>

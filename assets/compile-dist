@@ -1,0 +1,4380 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+window.resolutionPrevious = $(window).innerWidth(); //Contiene el tamaño previo de la pantalla del usuario
+window.resolutionCurrent = $(window).innerWidth(); //Contiene la resolucion ACTUAL de la pantalla del usuario
+window.layout = {
+    containerDesktop: 1136,
+    containerBigDesktop: 1136
+}; 
+//Configure tamaños del container en escritorio [containerDesktop, containerBigDesktop]
+window.breakPoints = {
+    resolutionMinMobile: 360, 
+    resolutionMinTablet: 767, 
+    resolutionMinDesktop:1280,
+    resolutionBigDesktop: 1280
+};
+window.prefixClass = {
+    theme: "theme-D",
+    component: "d-c",
+    object: "d-o",
+    style: "d-t",
+    js: "d-js"
+} 
+/*
+    Funcion: Resolucion actual y anterior // resolutionFunction()
+    Retorna: null
+    Descripcion: Se encarga de capturar la resolucion actual y anterior
+    del usuario y guarda el dato en las variables globales resolutionPrevious y resolutionCurrent
+    EJ: resolutionFunction()
+*/
+window.resolutionFunction = function () {
+    let resolutionAux = window.resolutionCurrent;
+    window.resolutionCurrent = $(window).innerWidth();
+    if (resolutionAux != window.resolutionPrevious && window.resolutionCurrent != window.resolutionPrevious) {
+        window.resolutionPrevious = resolutionAux;
+    }
+}
+
+/*
+    Funcion: actualizar resolucion a actual y anterior en tiempo real
+    Retorna: null
+    Descripcion: Se encarga de capturar la resolucion actual y anterior
+    del usuario y guarda el dato en las variables globales resolutionPrevious y resolutionCurrent
+    adicinalmente con esta funcion se actualiza de manera automatica.
+    EJ: actualizeVarsResolution()
+*/
+window.actualizeVarsResolution = function () {
+    resizeComponent(function(){
+        resolutionFunction();
+    });
+}
+/*
+    Funcion: Exede resolucion maxima? // exceedsMaximumResolution(resolucionMaxima)
+    Retorna: Booleano
+    Descripcion: se encarga de valida si la pantalla del usuario supera un resolucion en especifico
+    devuelve verdadero en caso de que el usuario supere la resolucion indicada
+    devuelve falso en caso de que el usuario este en una resolucion menor a la indicada
+    EJ: 
+        if (exceedsMaximumResolution(500)) {
+            codigo si exeder la resolucion permitida
+        } else {
+            codigo si esta dentro del rango permitido
+        }
+*/
+window.exceedsMaximumResolution = function (resolutionMax) {
+    if (!window.matchMedia("(max-width: " + resolutionMax + "px)").matches) {
+        return true;
+    } else {
+        return false;
+    }
+}
+/*
+    Funcion: resize de pantalla // resizeComponent(funcionAEjecutarAlResize())
+    Retorna: null
+    Descripcion: detecta cada cambio en la resolucion y ejecuta la funcion 
+    pasada en el parametro cada vez que la resolucion cambia
+    NOTA: ESTO ES UN CALLBACK SE DEBE PASAR UNA FUNCION COMO PARAMETRO
+    EJ: 
+        resizeComponent(function (){
+            //codigo del resize
+            console.log('se ha cambiado la resolucion');
+        });
+*/
+window.resizeComponent = function (callback) {
+    if (typeof callback !== 'function') return;
+    let resizerTimer; 
+    $(window).resize(function () {
+        if (resizerTimer) clearTimeout(resizerTimer);
+        resizerTimer = setTimeout(function () {
+            if (typeof callback === 'function') callback();
+        }, 300);
+    });
+}
+/*
+    Funcion: container actual // actualityContainer()
+    Retorna: number
+    Descripcion: se encarga de valida que tamaño tiene el layout
+    segun la resolucion actual del usuario
+    EJ: 
+        let container = actualityContainer()
+*/
+window.actualityContainer = function () {
+    let container = 0;
+    if (window.resolutionCurrent > window.breakPoints.resolutionMinDesktop && window.resolutionCurrent < window.breakPoints.resolutionBigDesktop) {
+        container = window.layout.containerDesktop;
+    } else if (window.resolutionCurrent >= window.breakPoints.resolutionBigDesktop) {
+        container = window.layout.containerBigDesktop;
+    }
+    return container;
+}
+/*
+    Funcion: Agregar margin al contenedor // addLayoutContainer()
+    Retorna: null
+    PARAMETROS: 
+        component : un componente en jquery
+        position : 
+            r : left
+            l : right
+            x : left y right
+    Descripcion: Agrega un margin al que respeta el contenedor del sitio.
+    
+    EJ: 
+        addLayoutContainer($(".miComponenteSinLayout"), "l");
+*/
+window.addLayoutContainer = function (component, position) {
+    let container = actualityContainer();
+    if (container != 0) {
+        let margin = (window.resolutionCurrent - container) / 2;
+        switch (position) {
+            case "l":
+                margin = "margin-left: " + margin + "px;";
+                break;
+            case "r":
+                margin = "margin-right: " + margin + "px;";
+                break;
+            case "x":
+                margin = "margin: 0px " + margin + "px;";
+                break;
+        }
+        component.attr("style", margin);
+    }
+}
+/*
+    Funcion: Agregar margin al contenedor // addLayoutContainer()
+    Retorna: null
+    PARAMETROS: 
+        component : un componente en jquery
+        position : 
+            r : left
+            l : right
+            x : left y right
+    Descripcion: Agrega un margin al que respeta el contenedor del sitio.
+    adicionalmente a eso este se actualiza con cada risize de pantalla
+    
+    EJ: 
+        addLayoutContainer($(".miComponenteSinLayout"), "l");
+*/
+window.addLayoutContainerResponsive = function (component, position) {
+    addLayoutContainer(component, position);
+    resizeComponent(function(){
+        addLayoutContainer(component, position);
+    });
+}
+/*
+    Funcion: Mover HTML // moveHTML(elementoAMover, contenedor)
+    Retorna: null
+    Descripcion: Mueve un contenedor especifico a un contenedor indicado
+    NOTA: LOS PARAMETROS SE PASAN EN JQUERY
+    EJ: 
+        moveHTML($(.elementoAMover), $(.contenedorDeDestino));
+*/
+window.moveHTML = function (movedContainer, containerDestination) {
+    containerDestination.append(movedContainer);
+}
+/*
+    Funcion: Cortar caracteres // cutCharacters()
+    Retorna: undefined
+    Descripcion: se encarga de cortar un texto SIMPLE al numero de caracteres propuesto.
+    EJ: 
+        cutCharacters($(´.v-t-footer__text´), 55);
+*/
+window.cutCharacters = function ($text, maxCharacters) {
+    if ($text.text().trim().length > maxCharacters) {
+        $text.text($text.text().trim().substring(0, maxCharacters) + '...');
+    }
+    return;
+}
+function activateDropodowns() {
+    
+    var nameObject = 'dropdown';
+    var object = window.prefixClass.object + "-" + nameObject;
+    var objectJS = window.prefixClass.js + "-" + nameObject;
+    var $preheaderItems = $(`.d-c-preheader ul .item`);
+    var preheaderData = [];
+    if($preheaderItems.length > 0) {
+        $preheaderItems.each(function(){
+            preheaderData.push($(this).hasClass("d-t-btn-preheader--active"))
+        });
+    }
+    function removeDataPreHeader() {
+        let index = preheaderData.findIndex(item => item == true);
+        $preheaderItems.eq(index).removeClass('d-t-btn-preheader--active');
+    }
+    function addDataPreHeader() {
+        let index = preheaderData.findIndex(item => item == true);
+        $preheaderItems.eq(index).addClass('d-t-btn-preheader--active');
+    }
+    $('#d-js-header__collapse--close').click(function(){
+        addDataPreHeader();
+    });
+
+      // Prevent propagation for clicks inside the dropdown
+      $(`.${objectJS}__content`).on('click', function (e) {
+        e.stopPropagation();  // Prevent event from bubbling up to the parent
+    });
+
+
+    let isClicking = false;
+    //console.log(isClicking)
+    
+    $(`.${objectJS}`).click(function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+       
+        
+       
+        let resolutionValidate = false;
+        if ($(this).hasClass(`${objectJS}--not-desktop`)) {
+            if (!exceedsMaximumResolution(1264)) {
+                resolutionValidate = true;
+            }
+        } else if ($(this).hasClass(`${objectJS}--not-mobil`)) {
+            if (exceedsMaximumResolution(1264)) {
+                resolutionValidate = true;
+            }
+        } else {
+            resolutionValidate = true;
+        }
+       
+        if (resolutionValidate) {
+            if (!exceedsMaximumResolution(1264)){               
+                let isNewPreheader = $(this).parents('.d-c-preheader').hasClass('d-t-preheader--new');    
+                // Si el dropdown tiene un padre con la clase "new" y está abierto, no hacer nada
+                if (isNewPreheader && $(this).attr("aria-expanded") == "true") {                   
+                    return;  // Si está abierto, no hacer nada
+                }
+            }           
+            if(!$(this).hasClass("d-js-header__toggle-carousel") || ($(this).hasClass("d-js-header__toggle-carousel") && !exceedsMaximumResolution(1264))) {
+                let content = $(this).parents(`.${object}`).find(`.${objectJS}__content`);
+                let allDrops = $(this).parents("ul").eq(0);        
+                content.slideToggle(600); 
+                $(this).attr("aria-expanded", function (index, attr) {
+                    return attr == "true" ? "false" : "true";               
+                });
+                 
+                if ($(this).attr("aria-expanded") == "true") {
+                    $(this).addClass(`${window.prefixClass.js}--active`);
+                                         
+                     console.log("abriendo el drop");
+
+                    if($(this).parents(".d-c-preheader").length > 0){
+                       
+                        if(resolutionCurrent <1264){
+                            removeDataPreHeader();
+                            setTimeout(() => {
+                                $(this).closest(".has-dropdown-btn").addClass('fondo-white-preheaderLi');
+                            }, 1000); 
+
+                            $(".d-o-header__search").addClass("hiddeTanHeadder");
+                            $(".d-o-header__desktop-menu").addClass("hiddeTanHeadder");
+                            $(".d-o-header__collapse-footer").addClass("hiddeTanHeadder");
+                                             
+                            $('.d-c-preheader-line').removeClass('d-c-preheader-red-line');
+                            $('.d-c-preheader-line').addClass('d-c-preheader-gray-line');
+                            $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').removeClass('d-c-preheader-gray-line');
+                            $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').addClass('d-c-preheader-red-line');
+                            
+                            var parentElement = $(this).parent(".d-o-dropdown");                           
+                                parentElement.addClass('highlight');                                                      
+                                                     
+                        }
+
+                        else{
+                            $(".d-t-dropdown__content").removeClass("d-t-dropdown__content-animationRever");
+                            $(".d-t-dropdown__content").addClass("d-t-dropdown__content-animation");
+                            console.log("abriendo")
+
+                         
+                                isClicking = true;
+                                console.log("cambiando iscliking a true")
+                                
+
+                          
+
+                        }
+                    }
+                    //clases agregadasal abrir el dropdown del preheader
+                } else {
+                    $(this).removeClass(`${window.prefixClass.js}--active`);
+                    $(".d-t-dropdown__content").addClass("d-t-dropdown__content-animationRever");
+                    $(".d-t-dropdown__content").removeClass("d-t-dropdown__content-animation");
+                    console.log("cerrando")
+                    if($(this).parents(".d-c-preheader").length > 0){
+                        
+                        $(".d-t-dropdown__content").removeClass("d-t-dropdown__content-animation-opacity");
+                        if(resolutionCurrent <1264){
+
+                            $(".d-o-header__search").removeClass("hiddeTanHeadder");
+                            $(".d-o-header__desktop-menu").removeClass("hiddeTanHeadder");
+                            $(".d-o-header__collapse-footer").removeClass("hiddeTanHeadder");
+
+
+                            $(this).closest(".has-dropdown-btn").removeClass('fondo-white-preheaderLi');
+
+                                addDataPreHeader();
+                                $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').addClass('d-c-preheader-gray-line');
+                                $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').removeClass('d-c-preheader-red-line');
+                                var parentElement = $(this).parent(".d-o-dropdown");
+                                parentElement.removeClass('highlight');                          
+                        }
+                        else{
+                            console.log("cerrando iscliking false")
+                            isClicking = false;
+                            
+                        }
+                    }
+                }
+                 
+                if (allDrops.hasClass(`${objectJS}s`)) {
+                    allDrops.find(`.${objectJS}`).not(this).each(function () {
+                        console.log("probando funcion")
+                        if ($(this).attr("aria-expanded") == "true") {
+                            
+                            let content = $(this).parents(`.${object}`).find(`.${objectJS}__content`);
+                            //$content.removeClass("d-t-dropdown__content-animation-opacity");
+                            content.slideUp(300);
+                            $(this).attr("aria-expanded", "false");
+                            $(this).removeClass(`${window.prefixClass.js}--active`);
+                        }
+                    });
+                }
+                if($(this).parents(".d-c-header").length == 0) {
+                    content.css('left', '');
+                    content.css('right', '');
+                    if (exceedsMaximumResolution(1264)) {
+                        let contentOffset = content.offset().left;
+                        let contentWidth = content.outerWidth();
+                        let bodyWidth = $('body').width();
+                        if (contentOffset + contentWidth > bodyWidth) {
+                            content.css('left', 'unset');
+                            content.css('right', '0px');
+                        }
+                    }
+                } 
+            }
+        }
+    });
+    
+
+
+    
+
+    
+    function closeSearch() {
+        if ($(".d-o-header__search-toggle").attr("aria-expanded") == "true") {
+            $(".d-o-header__tablet-search").removeClass('open').addClass("closing");
+            setTimeout(function () {
+                $(".d-o-header__tablet-search").css('display', 'none');
+                $(".d-o-header__tablet-search").removeClass("closing");
+            }, 550);
+            $(".d-o-header__search-toggle").attr("aria-expanded", "false");
+            $(".d-o-header__search-toggle").removeClass("d-js--active")
+        }
+    }
+    var isProcessing = false;
+    
+    // $(`.${objectJS}.d-js-header__toggle-carousel`).on('mouseenter',
+    //     function() {
+    //         var $button = $(this);
+    //         if (exceedsMaximumResolution(1264) && !isProcessing) {
+    //             if ($button.attr("aria-expanded") === 'false') {
+    //                 isProcessing = true;
+    //                 $button.trigger("click");
+    //                 closeSearch();
+    //                 isProcessing = false;
+
+    //             }
+    //         }
+    //     }
+    // );
+    
+    // $(`.d-c-header`).on('mouseleave', function() {
+    //     if(exceedsMaximumResolution(1264)) {
+    //         $(`.${objectJS}.d-js-header__toggle-carousel`).each(function(){
+    //             if($(this).attr("aria-expanded") == "true") {
+    //                 $(this).trigger('click');
+    //             }
+    //         });
+    //     }
+    // });
+
+ 
+        $(".d-o-header__dropdown-lvl-1").on("keydown", function(e) {
+            if (e.key === "Escape") { 
+                e.preventDefault(); 
+                $(`.${objectJS}.d-js-header__toggle-carousel`).each(function(){
+                    if($(this).attr("aria-expanded") == "true") {
+                        $(this).trigger('click');
+                    }
+                });                 
+            }
+    });
+
+
+    
+    // Evento para cerrar los dropdowns al hacer clic fuera de ellos
+    $(document).click(function () {
+        $(`.${objectJS}`).each(function () {
+
+        // Verifica si el preheader tiene la clase "new" y si la resolución no es móvil
+        const isMobile = exceedsMaximumResolution(1264);
+        const isNewPreheader = $(this).parents('.d-c-preheader').hasClass('d-t-preheader--new');
+        if (isNewPreheader && !isMobile) {
+            return;  
+        }       
+            if ($(this).attr("aria-expanded") == "true") {
+                if($(this).parents('.d-c-preheader').length > 0 && !exceedsMaximumResolution(1264)) {
+                    addDataPreHeader();
+                }
+              
+                    isClicking = false;
+             
+                let content = $(this).parents(`.${object}`).find(`.${objectJS}__content`);
+                content.slideUp(300);
+                content.closest(".has-dropdown-btn").removeClass('fondo-white-preheaderLi'); 
+                $(this).attr("aria-expanded", "false");
+                $(this).removeClass(`${window.prefixClass.js}--active`);
+                
+                if($(this).parents(".d-c-preheader").length > 0){
+                    $(this).closest(".has-dropdown-btn").removeClass('fondo-white-preheaderLi');
+                $(this).parent(".d-o-dropdown").find(".d-t-dropdown__btn").removeClass(" d-t-btn-preheader--active");                   
+                $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').addClass('d-c-preheader-gray-line');
+                $(this).parent(".d-o-dropdown").parent(".d-c-preheader-item").find('.d-c-preheader-line').removeClass('d-c-preheader-red-line');
+                $(this).parent(".d-o-dropdown").removeClass('highlight');
+                }
+                
+            }
+           
+        });
+    });
+
+    // Evita que el clic dentro del dropdown lo cierre
+    $(`.${object}`).click(function (e) {
+        e.stopPropagation();
+    });
+
+    // Evita que el enter dentro del dropdown lo cierre
+    $(`.${object}`).on('keydown', function(e) {
+        e.stopPropagation();
+    });
+
+
+//FUNCIONES DEL PREHEADER
+
+if (!$('body').hasClass('has-edit-mode-menu')){
+    //1.Funciones para abrir el preheader con hover o tab
+    let hoverTimeout;
+    let closeTimeout;
+    let keyboardOpened = false;
+
+    $(document).on('keydown', function(e) {
+        if (e.key === 'Tab') {
+            keyboardOpened = true;
+
+        }
+    });
+    
+    $(document).on('keyup', function(e) {
+        if (e.key === 'Tab') {
+            keyboardOpened = false;
+        }
+    });
+
+
+// 1.1.Manejar el evento mouseenter y el evento keyboard aca agregamos animacion de apertura
+
+
+if (exceedsMaximumResolution(1264)) {
+    let mouseOverDropdown = false;   
+    $(".d-t-dropdown__btn-preheader").on('click ', function (e) {
+        console.log("click")
+        isClicking = false;
+        /*
+        if (e.type === 'keydown' && e.key !== 'Enter'  && e.keyCode !== 32) {
+            return;
+        }
+            */
+
+        e.preventDefault();
+        e.stopPropagation();
+         // Define $this dentro del bloque de la función para asegurarse de que está bien definido
+         let $this = $(this);
+        // Lógica para 'keydown' y 'mouseenter'
+        if ((e.type === 'keydown' && (e.key === 'Enter' || e.keyCode === 32)) ) {  
+
+            
+            function closeSearch() {
+                // Aquí puedes agregar el código que cierre el buscador.
+                // Ejemplo: ocultar el contenedor del buscador
+                $(".d-o-header__tablet-search").fadeOut();  // O usa .hide() o .fadeOut() según el comportamiento que desees
+            }
+
+            let isDropdownOpen = $this.attr("aria-expanded") === "true"; // Verifica si el dropdown está abierto
+            //removeDataPreHeader();
+            let $content = $this.siblings(`.${objectJS}__content`); 
+            $content.stop(true, true).slideUp(100).addClass('expand').addClass('rebounce');
+
+            if (isDropdownOpen === false) {
+                closeSearch(); // Cierra el buscador
+            }
+
+        // Si el dropdown está abierto, simula un clic para cerrarlo        
+        if (isDropdownOpen && (e.type === 'keydown' && (e.key === 'Enter' || e.keyCode === 32))) {
+            
+            // Cierra el dropdown de forma explícita
+            //$content.stop(true, true).slideUp(100).removeClass('expand').removeClass('rebounce');
+            console.log("cerrando con enter")
+
+            let $dropdown= (".d-t-dropdown__content");
+
+            setTimeout(() => {
+                $dropdown.css('--menuPreheader-height', '0px');
+            }, 600);
+            
+            closeTimeout = setTimeout(() => {                
+                dropdownOpen = false;
+                $content.stop(true, true).slideUp(600).removeClass('expand').addClass('rebounce');
+                $content.removeClass("d-t-dropdown__content-animation");
+                $content.addClass("d-t-dropdown__content-animationRever");
+                $(this).find('.d-t-dropdown__btn').attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+        
+        }, 300);
+
+
+            $this.attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+            return; // Salimos para no hacer más acciones si el dropdown se cierra          
+        }
+        
+        //comenzamos la validacion si estabamos en otro dropdpwn para aplicar la animacion correspondiente
+            if (!keyboardOpened) {
+                clearTimeout(closeTimeout);
+                // Obtén el botón y el contenido del dropdown actual
+                let $this = $(this);
+                let $content = $this.siblings(`.${objectJS}__content`);
+                $content.removeClass("d-t-dropdown__content-animation-opacity");
+                $(".d-t-dropdown__btn-preheader").siblings(`.${objectJS}__content`).removeClass("d-t-dropdown__content-animation-opacity");
+                $(".d-t-dropdown__btn-preheader").siblings(`.${objectJS}__content`).removeClass("d-t-dropdown__content-animation");
+                // Selecciona todos los dropdowns dentro del mismo contenedor de lista
+                let $allDrops = $(".d-t-dropdown__btn");
+                // Cierra todos los otros dropdowns
+                $allDrops.not($this).each(function () {               
+                    let $otherDropdown = $(this);
+                    if ($otherDropdown.attr("aria-expanded") === "true") {
+                        let otherContent = $otherDropdown.siblings(`.${objectJS}__content`);
+                        otherContent.stop(true, true).slideUp(100).removeClass('expand').addClass('rebounce');
+                        $otherDropdown.attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+                    }
+                });
+
+                if (mouseOverDropdown) {
+                    // Añade animación de opacidad si el ratón está sobre el dropdown
+                    $content.addClass("d-t-dropdown__content-animation-opacity");
+                    $content.find(".d-t-dropdown__content-container").addClass("d-t-dropdown__content-container-opacity");
+                    //$content.find(".d-t-dropdown__item-content").addClass("d-t-dropdown__item-content-opacity");
+                    $content.removeClass("d-t-dropdown__content-animation-opacity-rever");                   
+                    $content.removeClass("d-t-dropdown__content-animationRever");                   
+                    $this.attr("aria-expanded", "true").addClass(`${window.prefixClass.js}--active`);
+                    adjustContentPosition($content);
+                    if (e.type === 'mouseenter') {
+                        $(this).closest(".has-dropdown-btn").addClass('fondo-white-preheaderLi');
+                    }
+
+                } else {                   
+                    // Si el ratón no está sobre el dropdown, se maneja la animación normal de abrir
+                    $content.stop(true, true).slideDown(600).removeClass('rebounce').addClass('expand');
+                    $content.addClass("d-t-dropdown__content-animation");
+                    $content.removeClass("d-t-dropdown__content-animationRever");
+                    $content.removeClass("d-t-dropdown__content-animation-opacity");
+                    $this.attr("aria-expanded", "true").addClass(`${window.prefixClass.js}--active`);
+                    // Actualiza el estado del dropdown anterior
+                    previousDropdownVisible = $content.is(':visible');
+                    adjustContentPosition($content);
+                    //console.log("No estaba en un drop");
+                    if (e.type === 'mouseenter') {
+                        $(this).closest(".has-dropdown-btn").addClass('fondo-white-preheaderLi');
+                    }
+                }
+            }
+        }
+    });
+
+   // Establecer mouseOverDropdown a true cuando el ratón entra en un dropdown
+//    $(".d-t-dropdown__btn-preheader").on('mouseenter', function () {   
+//     isClicking = false
+//     mouseOverDropdown = true;  // Cambiar a true cuando el ratón está sobre el dropdown
+// });
+// $(document).on('mouseleave', '.d-c-preheader', function() {    
+//     mouseOverDropdown = false;  // Asegurarnos de que la variable se ponga a false
+//     previousDropdownVisible = false;  // Limpiar el estado de visibilidad anterior
+// });
+// $(document).on('mouseleave', '.d-c-preheader-item .d-c-preheader_site', function() {    
+//     mouseOverDropdown = false;  // Asegurarnos de que la variable se ponga a false
+//     previousDropdownVisible = false;  // Limpiar el estado de visibilidad anterior
+    
+// });
+
+}
+
+
+
+// //cerrar los dropdpwn abiertos al hacer hover en otros items del preheader
+// $(".d-c-preheader-item").on('click', function () {
+//     console.log("clic para cerrar 1")   
+//     addDataPreHeader()
+//     // Cerrar todos los dropdowns abiertos
+//         // if (exceedsMaximumResolution(1264)) {   
+//             console.log("clic para cerrar 1")   
+//             $(".d-t-dropdown__btn").each(function () {
+//                 console.log("clic para cerrar 2")
+//                 let $this = $(this);
+//                 if ($this.attr("aria-expanded") === "true") {
+//                     const content = $('.d-t-dropdown__content');
+//                     $(this).closest('.d-t-dropdown__btn').attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+//                 }
+//             });
+//         // }
+ 
+// });
+
+// $(".d-c-preheader__accessibility").on('mouseenter', function () {
+//     // Cerrar todos los dropdowns abiertos
+//         if (exceedsMaximumResolution(1264)) {       
+//             $(".d-t-dropdown__btn-preheader").each(function () {
+//                 let $this = $(this);
+//                 $(this).find(".has-dropdown-btn").removeClass('fondo-white-preheaderLi'); 
+//                 if ($this.attr("aria-expanded") === "true") {
+//                     const content = $('.d-t-dropdown__content');
+//                     content.stop(true, true).slideUp(600).removeClass('expand').addClass('rebounce');
+//                     content.removeClass("d-t-dropdown__content-animation");
+//                     content.removeClass("d-t-dropdown__content-animation-opacity");
+//                     content.addClass("d-t-dropdown__content-animationRever");
+//                     $(this).closest('.d-t-dropdown__btn').attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+//                 }
+//             });
+//         }
+
+// });
+
+$('.d-c-preheader').removeClass("blocknavPreheader");
+
+
+$(window).scroll(function() {
+    var container = $('.d-c-preheader');
+    var containerTop = container.offset().top; // La posición del contenedor desde la parte superior de la ventana
+    var windowScrollTop = $(window).scrollTop(); // Posición actual del scroll
+
+    // Verificar si el contenedor ha comenzado a moverse hacia arriba (1px o más)
+    if (windowScrollTop > containerTop) {
+        //console.log("contenedor ya no visible");
+       
+
+        // Si el contenedor ha comenzado a moverse, cerrar el menú desplegable
+        if (!keyboardOpened) {
+            if (exceedsMaximumResolution(1264)) {
+                $('.d-c-preheader').addClass("blocknavPreheader");
+                const content = $('.d-t-dropdown__content');
+
+                // Eliminar cualquier animación o clase relacionada con el despliegue
+                content.stop(true, true); // Detener cualquier animación en curso
+
+                // Cerrar el menú de inmediato
+                dropdownOpen = false;
+                content.slideUp(200); // Animación de cierre rápida sin retraso
+                content.removeClass("d-t-dropdown__content-animation"); // Eliminar animación
+                $('.d-t-dropdown__btn').attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+            }
+        }
+    }
+
+    else{
+
+        $('.d-c-preheader').removeClass("blocknavPreheader");
+
+    }
+});
+
+
+
+
+//2. cerrar el dropdpwn con mouseleave
+
+// $('.d-t-preheader--new').mouseleave(function () {
+//     //console.log(isClicking);
+//     if (!keyboardOpened && !isClicking) {
+//         if (exceedsMaximumResolution(1264)) {
+//             console.log("mouseleave")
+//             const content = $(this).find('.d-t-dropdown__content');
+//             content.removeClass("d-t-dropdown__content-animation-opacity");  
+//             addDataPreHeader()
+//             $(this).find(".has-dropdown-btn").removeClass('fondo-white-preheaderLi');        
+//             //content.addClass("d-t-dropdown__content-animation-opacity-rever");           
+//             clearTimeout(closeTimeout);
+//             // Establece un timeout para cerrar el dropdown
+//             closeTimeout = setTimeout(() => {                
+//                     dropdownOpen = false;                                       
+//                     content.stop(true, true).slideUp(600).removeClass('expand').addClass('rebounce');
+//                     content.removeClass("d-t-dropdown__content-animation");
+//                     content.addClass("d-t-dropdown__content-animationRever");
+//                     $(this).find('.d-t-dropdown__btn').attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+            
+//             }, 200);
+//         }
+//     }
+// });
+
+
+
+$('.d-c-preheader-item').mouseleave(function () {
+    $(this).find(".has-dropdown-btn").removeClass('fondo-white-preheaderLi'); 
+});
+   
+
+
+//3. cerrar el dropdpwn con escape
+$(".d-t-preheader--new .d-t-dropdown__item").on("focus", function(e) {
+    const content = $(this).closest('.d-t-dropdown__content');
+    $(this).on("keydown", function(e) {
+        if (e.key === "Escape") { 
+            e.preventDefault(); 
+            //btnTab.trigger("click");
+            $(this).closest(".has-dropdown-btn").removeClass('fondo-white-preheaderLi');
+            $('.d-t-dropdown__btn').attr("aria-expanded", "false");
+            content.stop(true, true).slideUp(600).removeClass('expand').addClass('rebounce');  
+            content.addClass("d-t-dropdown__content-animationRever");                   
+        }
+    });
+});
+
+
+//4. Navegando con tab dentro del menu
+//4.1 manejamos el cierre del dropdpom en la navegacion por tab( cerrar al navegar del ultimo item del desplegable)
+function adjustDropdownHeight() {
+    $('.d-c-preheader').find('.d-o-dropdown').each(function() {
+        const $containerBoxes = $(this).find('.d-t-dropdown__container-box');
+        let $lastItem = $();
+        $containerBoxes.each(function(index) {
+            const $items = $(this).find('.d-t-dropdown__item');
+            if ($items.length > 0) {
+                $lastItem = $items.last();
+            }
+        });
+        if ($lastItem.length > 0) {
+            $lastItem.off('blur').on('blur', function() {
+                if (exceedsMaximumResolution(1264)) {
+                    // Elimina las clases de estilo
+                    $('#d-js-preheader-btn-group').find(".d-t-dropdown__container .container").removeClass('fontNormal');
+                    $('#d-js-preheader-btn-group').find(".item").removeClass('fontNormal');
+                    $('#d-js-preheader-btn-group').find(".d-t-dropdown__btn").removeClass('fontNormal');
+                    clearTimeout(closeTimeout);                   
+                    // Itera sobre cada botón del dropdown
+                    $(this).closest('.d-t-dropdown').find(`.${objectJS}.d-t-dropdown__btn-preheader`).each(function() {
+                        if ($(this).attr("aria-expanded") === "true") {
+                            let content = $(this).parents(`.${object}`).find(`.${objectJS}__content`);
+                            content.removeClass("d-t-dropdown__content-animation");
+                            content.addClass("d-t-dropdown__content-animationRever");
+                            content.stop(true, true).slideUp(600).removeClass('expand').addClass('rebounce');
+                            $(this).attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+                        }
+                    });
+                }
+            });
+        }
+    });
+}
+
+if (!$('body').hasClass('has-edit-mode-menu')){
+    adjustDropdownHeight();
+}
+
+$(window).resize(adjustDropdownHeight);
+
+function adjustContentPosition($content) {
+    $content.css('left', '');
+    $content.css('right', '');
+
+    if (exceedsMaximumResolution(1264)) {
+        let contentOffset = $content.offset().left;
+        let contentWidth = $content.outerWidth();
+        let bodyWidth = $('body').width();
+
+        if (contentOffset + contentWidth > bodyWidth) {
+            $content.css('left', 'unset');
+            $content.css('right', '0px');
+        }
+    }
+}
+
+ const $dropdownBtn = $('.d-t-dropdown__btn-preheader');
+ const $dropdownContent = $('.d-t-dropdown__content');
+
+
+ 
+ // Maneja el clic en el botón del dropdown
+ $dropdownBtn.on('click', function() {
+    $dropdownContent.toggleClass('open');
+ });
+ $dropdownBtn.on("keydown", function(e) {
+    if (e.key === 'Enter') {  
+        $dropdownContent.toggleClass('open');
+ 
+  
+    }})
+
+
+}
+
+       
+  
+}
+
+
+
+function hu06header() {
+    //Se encarga de cerrar el search en tablet y desktop
+    function closeSearch() {
+        $(".d-o-header__search-toggle").each(function() {
+            if ($(this).attr("aria-expanded") == "true") {
+                $(this).attr("aria-expanded", "false");
+                $('.d-o-header__tablet-search').slideUp(300);
+            }
+        })
+    }
+    //Se encarga de calcular el tamaño de los elementos en mobile
+    function sizeMenuMobile() {
+        function maxHeightContainerMobile() {
+            if(!exceedsMaximumResolution(1264)) {
+                let sizeActual = window.innerHeight;
+                let sizeControls = 67;
+                let sizeButton = 0;
+                let sizeSearch = 0;
+                let sizePreHeader = 0;
+                if($('.d-o-header__collapse-footer-button dav-button').length > 0) {
+                    sizeButton = $('.d-o-header__collapse-footer').outerHeight();
+                } else {
+                    $('.d-o-header__collapse-footer').addClass('p-0');
+                }
+                if($('.d-o-header__collapse-container .d-c-preheader').length > 0) {
+                    sizePreHeader = $('.d-c-preheader').outerHeight();
+                }
+                if($('.d-o-header__collapse-container .d-c-search-bar').length > 0) {
+                    sizeSearch = $('.d-o-header__search').outerHeight();
+                }
+                $(".d-o-header__collapse-content").css('height', `${sizeActual - sizeButton - sizeControls - sizeSearch - sizePreHeader - 15}px`);
+                $('.d-o-header__desktop-menu').css('max-height', `${sizeActual - sizeButton - sizeControls}px`);
+                $('.d-o-header__collapse').css('max-height',`${sizeActual}px`);
+            } else {
+                $(".d-o-header__collapse-content").css('height', 'calc(100vh - 67px - 77px)');
+                $('.d-o-header__collapse').css('max-height','unset');
+                $('.d-o-header__desktop-menu').css('max-height', `unset`);
+            }
+        }
+        maxHeightContainerMobile();
+        resizeComponent(maxHeightContainerMobile)
+    }
+    //Abrir y cerrar el menu amburguesa
+    function burgerMenu(idBurger) {
+        let collapse = `#${$(idBurger).attr('aria-controls')}`
+        function toggleMenu(classOpen) {
+            if(!$(collapse).hasClass(classOpen)) {
+                $(idBurger).attr('aria-expanded', 'true');
+                $(collapse).addClass(classOpen);
+                $("body").addClass("not-scroll");
+                closeSearch();
+            } else {
+                $(idBurger).attr('aria-expanded', 'false');
+                $(collapse).removeClass(classOpen);
+                $("body").removeClass("not-scroll");
+            }
+        }
+        $(idBurger).click(function(){
+            toggleMenu('d-t-header__collapse--open');
+            setTimeout(function() {
+                $(".d-t-dropdown__content").removeClass("hiddeTabPreheader");
+            }, 300); // 2000 milisegundos = 2 segundos
+        });
+        $('#d-js-header__collapse--close').click(function(){
+            toggleMenu('d-t-header__collapse--open');
+            $(".d-t-dropdown__content").addClass("hiddeTabPreheader");
+
+
+           
+
+            
+        });
+    }
+    //Se encarga de abrir un dropdown
+    function openMenu($menu, openClass, closeClass) {
+        $menu.removeClass(closeClass).addClass(openClass);
+        $menu.css('display', 'block');
+    }
+    //se encarga de cerrar un dropdown
+    function closeMenu($menu, openClass, closeClass) {
+        let myBtn = $menu.parents('.d-o-dropdown').find('.d-t-header__lvl1')
+        $menu.removeClass(openClass).addClass(closeClass);
+        $menu.css('display', 'none');
+        $menu.removeClass(closeClass);
+    }
+    function closeMenuAnimation($menu, openClass, closeClass) {
+        $menu.removeClass(openClass).addClass(closeClass);
+        setTimeout(function () {
+            $menu.css('display', 'none');
+            $menu.removeClass(closeClass);
+        }, 550);
+    }
+    //Se encarga de abrir o cerrar un dropdown
+    function toggleMenu($button, $menu, openClass, closeClass, withAnimation) {
+        var isExpanded = $button.attr('aria-expanded') === 'true';
+        $button.attr('aria-expanded', !isExpanded);
+        if (isExpanded) {
+            if(withAnimation) {
+                closeMenuAnimation($menu, openClass, closeClass);
+            }else {
+                closeMenu($menu, openClass, closeClass);
+            }
+            
+        } else {
+            openMenu($menu, openClass, closeClass);
+        }
+    }
+    //Controla todas las interacciones del dropdown de nivel 1
+    function dropdownsLvl1() {
+        // $('.d-t-header__lvl1:not(.d-js-header__toggle-carousel)').hover(function() {
+        //     if(exceedsMaximumResolution(1264)) {
+        //         $('.d-js-header__toggle-carousel').each(function(){
+        //             var $button = $(this);
+        //             var isExpanded = $button.attr('aria-expanded') === 'true';
+        //             if(isExpanded) {
+        //                 $button.trigger('click');
+        //             }
+        //         });
+        //         if($(".d-o-header__search-toggle").attr('aria-expanded') === 'true') {
+        //             $(".d-o-header__search-toggle").trigger('click');
+        //         }
+        //     }
+        // },function(){});
+        // $('.d-t-header__brand--desktop').hover(function() {
+        //     if(exceedsMaximumResolution(1264)) {
+        //         $('.d-js-header__toggle-carousel').each(function(){
+        //             var $button = $(this);
+        //             var isExpanded = $button.attr('aria-expanded') === 'true';
+        //             if(isExpanded) {
+        //                 $button.trigger('click');
+        //             }
+        //         });
+        //         if($(".d-o-header__search-toggle").attr('aria-expanded') === 'true') {
+        //             $(".d-o-header__search-toggle").trigger('click');
+        //         }
+        //     }
+        // },
+        // function(){});
+        // $('dav-button').on('mouseenter',function() {
+        //     if($(this).parents('.d-o-header__desktop-menu').length > 0 && exceedsMaximumResolution(1264)) {
+        //         $('.d-js-header__toggle-carousel').each(function(){
+        //             var $button = $(this);
+        //             var isExpanded = $button.attr('aria-expanded') === 'true';
+        //             if(isExpanded) {
+        //                 $button.trigger('click');
+        //             }
+        //         });
+        //     }
+        // });
+    }
+     //Controla todas las interacciones del dropdown de nivel 2
+    function dropdownsLvl2() {
+        $(".d-js-header__toggle-lvl-2").click(function(e){
+            e.preventDefault();
+            var content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-2");
+            var contentLvl1 = $(this).parents(".d-o-header__dropdown-lvl-1");
+            let allDrops = $(this).parents("ul").eq(0);
+            let actualScroll = $('.d-o-header__relative').scrollTop();
+            if(!exceedsMaximumResolution(1264)) {
+                content.slideToggle(600);
+                $(this).attr("aria-expanded", function (index, attr) {
+                    return attr == "true" ? "false" : "true";
+                });
+                if ($(this).attr("aria-expanded") == "true") {
+                    $(this).addClass(`${window.prefixClass.js}--active`);
+                    content.css('top', `${actualScroll}px`);
+                    $('.d-o-header__desktop-menu').css("overflow", 'hidden');
+                } else {
+                    $(this).removeClass(`${window.prefixClass.js}--active`);
+                    $('.d-o-header__desktop-menu').css("overflow", 'overlay');
+                }
+                allDrops.find(`.d-js-header__toggle-lvl-2`).not(this).each(function () {
+                    if ($(this).attr("aria-expanded") == "true") {
+                        let content = $(this).parents(`.d-o-header__carousel-li`).find(`.d-o-header__dropdown-lvl-2`);
+                        content.slideUp(600);
+                        $(this).attr("aria-expanded", "false");
+                        $(this).removeClass(`${window.prefixClass.js}--active`);
+                    }
+                });
+            } else {
+                var hasDropdownActive = false;
+                allDrops.find(".d-js-header__toggle-lvl-2").not($(this)).each(function(){
+                    if ($(this).attr("aria-expanded") == "true") {
+                        hasDropdownActive = true;
+                    }
+                });
+                contentLvl1.removeClass("open");
+                if($(this).attr('aria-expanded') === 'false') {
+                    if(!$('.d-c-header').hasClass('d-t-header--new') || ($('.d-c-header').hasClass('d-t-header--new') && hasDropdownActive === false)) {
+                        contentLvl1.addClass("d-js-lvl2--expanded");
+                        $(this).addClass(`${window.prefixClass.js}--active`);
+                        setTimeout(function () {
+                            contentLvl1.removeClass("d-js-lvl2--expanded");
+                        }, 550);
+                        $(this).addClass(`${window.prefixClass.js}--active`);
+                        closeMenuDropdownslvl2(allDrops);
+                    } else {
+                        contentLvl1.addClass("d-t-header--degrade");
+                        setTimeout(function () {
+                            contentLvl1.removeClass("d-t-header--degrade");
+                        }, 550);
+                        $(this).addClass(`${window.prefixClass.js}--active`);
+                        closeMenuDropdownslvl2NotAnimation(allDrops);
+                    }
+                } else {
+                    if($(this).parents('.d-o-header__carousel-li').find('.d-o-header__dropdown-lvl-2').hasClass('d-js-header--force-active')){
+                        $(this).parents('.d-o-header__carousel-li').find('.d-o-header__dropdown-lvl-2').removeClass('d-js-header--force-active')
+                    }
+                    $(this).removeClass(`${window.prefixClass.js}--active`);
+                    contentLvl1.removeClass("d-js-lvl2--expanded");
+                    contentLvl1.addClass("d-js-lvl2--contract");
+                    setTimeout(function () {
+                        contentLvl1.removeClass("d-js-lvl2--contract");
+                    }, 550);
+                }
+                toggleMenu($(this), content, 'open', 'closing', false);
+            }
+        });
+
+        // $(".d-js-header__toggle-lvl-2").hover(function(){
+        //     if(exceedsMaximumResolution(1264)) {
+        //         if($(this).attr('aria-expanded') === 'false') {
+        //             $(this).trigger('click');
+        //         }
+        //     }
+        // }, function(){});
+        $(".d-o-header__dropdown-lvl-2-prev").click(function(e){
+            e.preventDefault();
+            $element = $(this).parents(".d-o-header__carousel-li").find(".d-o-header__toggle-lvl-2");
+            $element.trigger("click");
+            $('.d-o-header__desktop-menu').css("overflow", 'overlay');
+        })
+
+
+
+
+
+
+
+
+    }
+     //Controla todas las interacciones del dropdown de nivel 3
+    function dropdownsLvl3() {
+        $(".d-js-header__lvl3").click(function(){
+            var content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-3");
+            let allDrops = $(this).parents("ul").eq(0);
+            if(!exceedsMaximumResolution(1264)) {
+                content.slideToggle(600);
+                $(this).attr("aria-expanded", function (index, attr) {
+                    return attr == "true" ? "false" : "true";
+                });
+                if ($(this).attr("aria-expanded") == "true") {
+                    $(this).addClass(`${window.prefixClass.js}--active`);
+                } else {
+                    $(this).removeClass(`${window.prefixClass.js}--active`);
+                }
+                allDrops.find(`.d-js-header__lvl3`).not(this).each(function () {
+                    if ($(this).attr("aria-expanded") == "true") {
+                        let content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-3");
+                        content.slideUp(600);
+                        $(this).attr("aria-expanded", "false");
+                        $(this).removeClass(`${window.prefixClass.js}--active`);
+                    }
+                });
+            } else {
+                if (content.is(':visible')) {
+                    content.animate({ opacity: 0 }, 600, function() {
+                        content.css('display', 'none');
+                    });
+                } else {
+                    content.css({ display: 'block', opacity: 0 });
+                    content.animate({ opacity: 1 }, 600);
+                }
+                $(this).attr("aria-expanded", function (index, attr) {
+                    return attr === "true" ? "false" : "true";
+                });
+                if ($(this).attr("aria-expanded") === "true") {
+                    $(this).addClass(`${window.prefixClass.js}--active`);
+                } else {
+                    $(this).removeClass(`${window.prefixClass.js}--active`);
+                }
+                allDrops.find(`.d-js-header__lvl3`).not(this).each(function () {
+                    if ($(this).attr("aria-expanded") === "true") {
+                        let content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-3");
+                        content.animate({ opacity: 0 }, 400, function() {
+                            content.css('display', 'none');
+                        });
+                        $(this).attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+                    }
+                });
+            }
+        });
+        // $(".d-js-header__lvl3").hover(function(){
+        //     if(exceedsMaximumResolution(1264)) {
+        //         if($(this).attr('aria-expanded') === 'false') {
+        //             $(this).trigger('click');
+        //         }
+        //     }
+        // }, function(){});
+    }
+    function closeAlldropdownsLvl3() {
+        $(".d-js-header__lvl3").each(function(){
+            if($(this).attr('aria-expanded') == 'true'){
+                $(this).trigger('click')
+            }
+        })
+    }
+    //Genera el carrusel de nivel 2 en desktop
+    function carrouselMenu() {
+        function quitCarousel() {
+            $(".d-o-dropdown").find('.d-c-header__carousel-wrapper').each(function(){
+                var $wrapper = $(this);
+                var $carousel = $wrapper.find('.d-js-header__carousel');
+                var $ul = $carousel.find('.d-o-header__carousel-ul');
+                $ul.attr("style", "");
+                $wrapper.find('.d-c-header__carousel-control.next').addClass('d-none');
+                $wrapper.find('.d-c-header__carousel-control.prev').addClass('d-none');
+                $carousel.find(".d-o-header__dropdown-lvl-2-container").attr("style", "");
+            });
+        }
+        $(".d-js-header__toggle-carousel").one("click", function(){
+            if(exceedsMaximumResolution(1264)) {
+                $(this).parents(".d-o-dropdown").find('.d-c-header__carousel-wrapper').each(function() {
+                    var $wrapper = $(this);
+                    var $carousel = $wrapper.find('.d-js-header__carousel');
+                    var $ul = $carousel.find('.d-o-header__carousel-ul');
+                    var $items = $ul.find('.d-o-header__carousel-li');
+                    let itemWidths = [];
+                    var itemsTotalWidths = 0;
+                    var offsetArray = []
+                    var currentIndex = 0;
+                    var offsetGeneral = 0; 
+                    var maxIndex = 0;
+                    var minIndex = 0;
+                    setTimeout(function(){
+                        currentIndex = indexInitial();
+                        minIndex = currentIndex;
+                        itemsTotalWidths = maxSize();
+                        maxIndex = calcMaxIndex();
+                        if(needCarousel(itemsTotalWidths)) {
+                            initialize();
+                            resizeComponent(function() {
+                                if(exceedsMaximumResolution(1264)) {
+                                    updateItemWidths();
+                                    initialize();
+                                }
+                            });
+                        }
+                    }, 80);
+                    function needCarousel(size) {
+                        if(size > 1136) {
+                            return true
+                        } else {
+                            return false
+                        }
+                    }
+                    function maxSize() {
+                        var itemsVisible = 0;
+                        $items.map(function(index) {
+                            itemsVisible = $(this).outerWidth(true) + 16 + itemsVisible;
+                        });
+                        return itemsVisible;
+                    }
+                    function calcMaxIndex () {
+                        return $items.length - 1;
+                    }
+                    function updateItemWidths() {
+                        itemWidths = $items.map(function() {
+                            return $(this).outerWidth(true) + 16; // Incluye gap
+                        }).get();
+                    }
+                    function updateDropdownsLvl2(valTranslate) {
+                        $carousel.find(".d-o-header__dropdown-lvl-2-container").css('transform', valTranslate);
+                    }
+                    function indexInitial() {
+                        var itemsVisible = 0;
+                        var indexActual = -1;
+                        $items.map(function(index) {
+                            if(itemsVisible < window.layout.containerDesktop) {
+                                itemsVisible = $(this).outerWidth(true) + 16 + itemsVisible;
+                                offsetArray.push(0);
+                                indexActual++;
+                            }
+                        });
+                        offsetArray.shift();
+                        return indexActual - 1;
+                    }
+                    function sizeElements(inicial, final) {
+                        let itemsVisible = 0;
+                        $items.map(function(index) {
+                            if(index >= inicial && index <= final){
+                                itemsVisible = $(this).outerWidth(true) + 16 + itemsVisible;
+                            }
+                        });
+                        return itemsVisible;
+                    }
+                    function updateCarousel() {
+                        let container = window.layout.containerDesktop;
+                        if(offsetGeneral == 0 && offsetArray[currentIndex] == 0) {
+                            let sizeActual = sizeElements(0, currentIndex+1);
+                            let offsetNow = sizeActual - window.layout.containerDesktop;
+                            offsetArray.push(offsetNow);
+                            $ul.css('transform', `translateX(0px)`);
+                            updateDropdownsLvl2(`translateX(0px)`);
+                            if(offsetArray[currentIndex] == 0) {
+                                $wrapper.find('.d-c-header__carousel-control.prev').addClass("d-none");
+                            }
+                        } else {
+                            if(currentIndex <= maxIndex) {
+                                $ul.css('transform', `translateX(-${offsetArray[currentIndex]}px)`);
+                                updateDropdownsLvl2(`translateX(${offsetArray[currentIndex]}px)`);
+                                let offsetNow = offsetArray[currentIndex] + itemWidths[currentIndex+1];
+                                offsetArray.push(offsetNow);
+                                $wrapper.find('.d-c-header__carousel-control.prev').removeClass("d-none");
+                            }
+                        }
+                    }
+                    function showNextItem() {
+                        if (currentIndex < maxIndex) {
+                            currentIndex++;
+                            updateCarousel();
+                        }
+                        if(currentIndex == maxIndex) {
+                            $wrapper.find('.d-c-header__carousel-control.next').addClass("d-none");
+                        }
+                    }
+                    function showPrevItem() {
+                        if (currentIndex > minIndex) {
+                            currentIndex--;
+                            updateCarousel();
+                            $wrapper.find('.d-c-header__carousel-control.next').removeClass("d-none");
+                        }
+                        if (!(currentIndex > minIndex)) {
+                            $wrapper.find('.d-c-header__carousel-control.prev').addClass("d-none");
+                        }
+                    }
+                    function tabNavigation () {
+                        var tabPressed = false;
+                        var prevTab = false;
+                        $wrapper.find('.d-t-header__lvl2').on('keydown', function(event) {
+                            if (event.key === 'Tab' || event.keyCode === 9) {
+                                if (event.shiftKey) {
+                                    prevTab = true;
+                                } else {
+                                    prevTab = false;
+                                }
+                                tabPressed = true;
+                            }
+                        });
+                        $wrapper.find('.d-t-header__lvl2').on('focus', function() {
+                            if (tabPressed) {  
+                                let index =  $wrapper.find('.d-t-header__lvl2').index(this)
+                                if(index >= minIndex) {
+                                    if(!prevTab) {
+                                        $wrapper.find('.d-c-header__carousel-control.next').trigger('click')
+                                    } else {
+                                        $wrapper.find('.d-c-header__carousel-control.prev').trigger('click')
+                                    }
+                                } else {
+                                    currentIndex = minIndex;
+                                }
+                            }
+                            tabPressed = false;
+                            prevTab = false;
+                        });
+                        
+                    }
+                    function initialize() {
+                        $wrapper.find('.d-c-header__carousel-control.next').click(showNextItem);
+                        $wrapper.find('.d-c-header__carousel-control.prev').click(showPrevItem);
+                        $wrapper.find('.d-c-header__carousel-control.next').removeClass('d-none');
+                        setTimeout(function(){
+                            updateItemWidths();
+                            if(itemWidths.reduce((total, width) => total + width, 0) < 1136) {
+                                $ul.width(1136);
+                            } else {
+                                $ul.width(itemWidths.reduce((total, width) => total + width, 0));
+                            }
+                            updateCarousel();
+                            tabNavigation();
+                        }, 100);
+                    }
+                });   
+            }
+        });
+        resizeComponent(function(){
+            if(!exceedsMaximumResolution(1264)) {
+                quitCarousel();
+            }
+        });
+    }
+    //Cierra todos los dropdowns de level 2
+    function closeAllDropdownslvl2() {
+        $(".d-js-header__toggle-lvl-2").each(function(){
+            if ($(this).attr("aria-expanded") == "true") {
+                $(this).removeClass(`${window.prefixClass.js}--active`);
+                let $content = $(this).parents(`.d-o-header__carousel-li`).find(`.d-o-header__dropdown-lvl-2`);
+                toggleMenu($(this), $content, 'open', 'closing', false);
+            }
+        });
+    }
+    //Cierra un dropdown especifico del level 2
+    function closeMenuDropdownslvl2($principal) {
+        $principal.find(".d-js-header__toggle-lvl-2").each(function(){
+            if ($(this).attr("aria-expanded") == "true") {
+                $(this).removeClass(`${window.prefixClass.js}--active`);
+                let $content = $(this).parents(`.d-o-header__carousel-li`).find(`.d-o-header__dropdown-lvl-2`);
+                toggleMenu($(this), $content, 'open', 'closing', false);
+            }
+        });
+    }
+    function closeMenuDropdownslvl2NotAnimation($principal) {
+        $principal.find(".d-js-header__toggle-lvl-2").each(function(){
+            if ($(this).attr("aria-expanded") == "true") {
+                $(this).removeClass(`${window.prefixClass.js}--active`);
+                let $content = $(this).parents(`.d-o-header__carousel-li`).find(`.d-o-header__dropdown-lvl-2`);
+                $content.css('display', 'none                                       ')
+                $(this).attr("aria-expanded", 'false')
+            }
+        });
+    }
+    //Cirra los dropdowns de level 1
+    function closeMenuDropdowns() {
+        var nameObject = 'dropdown';
+        var object = window.prefixClass.object + "-" + nameObject;
+        var objectJS = window.prefixClass.js + "-" + nameObject;
+        $(".d-js-header__toggle-carousel").each(function(){
+            if ($(this).attr("aria-expanded") == "true") {
+                let $content = $(this).parents(`.${object}`).find(`.${objectJS}__content`);
+                $(this).removeClass("d-js--active");
+                $content.removeClass("d-js-lvl2--expanded")
+                toggleMenu($(this), $content, 'open', 'closing', false);
+            }
+
+        });
+    }
+    //Abre y cierra el buscador en desktop y tablet
+    function searchHeader() {
+        $('.d-o-header__search-toggle:not(.d-t-search--active)').click(function(e){
+            e.preventDefault();
+            var $content = $(".d-o-header__tablet-search");
+            if ($(this).attr("aria-expanded") == "false") {
+                closeMenuDropdowns();
+            }
+            toggleMenu($(this), $content, 'open', 'closing', true);
+        });
+        $(".d-c-search-bar__btn-submit").click(function(){
+            var $content = $(".d-o-header__tablet-search");
+            if(!$content.hasClass("d-t-search--active")) {
+                $('.d-o-header__search-toggle').trigger("click");
+            }
+        })
+    }
+    //Se encarga de que solo haya un dropdown activo entre el preheader, header y search
+    function interactionPreHeaderAndSearch() {
+        function closeDrops() {
+            if(exceedsMaximumResolution(1264)) {
+                $('.d-js-header__toggle-carousel').each(function(){
+                    var $button = $(this);
+                    var isExpanded = $button.attr('aria-expanded') === 'true';
+                    if(isExpanded) {
+                        $button.trigger('click');
+                    }
+                });
+            }
+        }
+        function closeThisSearch() {
+            if(exceedsMaximumResolution(1264)) {
+                if($('.d-o-header__search-toggle').attr('aria-expanded') == 'true') {
+                    $('.d-o-header__search-toggle').trigger("click");
+                }
+            }
+        }
+        function closeDropsAndSearch() {
+            closeDrops();
+            closeThisSearch();
+        }
+        // $('.d-o-header__preheader .d-c-preheader-btn-group_container .d-t-dropdown__btn-preheader').hover(closeDropsAndSearch, function(){});
+        // $('.d-o-header__preheader .d-c-preheader__accessibility a').hover(closeDrops, function(){});
+        // $('.d-o-header__preheader .d-c-preheader__accessibility button').hover(closeDrops, function(){});
+        // $('.d-o-header__preheader .d-c-preheader_site').hover(closeDrops, function(){});
+
+        $('.d-o-header__preheader .d-c-preheader-btn-group_container .d-t-dropdown__btn-preheader').on('click', closeDropsAndSearch);
+        $('.d-o-header__preheader .d-c-preheader__accessibility a').on('click', closeDrops);
+        $('.d-o-header__preheader .d-c-preheader__accessibility button').on('click', closeDrops);
+        $('.d-o-header__preheader .d-c-preheader_site').on('click', closeDrops);
+
+
+    }
+    //Se encarga de mover el html entre resoluciones y agregar las clases pertinentes
+    // function changeHTML() {
+    //     if(exceedsMaximumResolution(1264)) {
+    //         $('.d-o-header__dropdown-lvl-2-container').css('min-width', '1136px');
+    //         if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //             $('.d-o-header__desktop-buttons').prepend($('.d-o-header__mobile-buttons-login'));
+    //             $('.d-o-header__desktop-buttons').prepend($('.d-o-header__collapse-footer-button'));
+    //             $('.d-o-header__desktop-buttons').append($('#d-js-search__toggle'));
+    //         }
+    //         $('body').removeClass('not-scroll');
+    //     } else {
+    //         $('.d-o-header__dropdown-lvl-2-container').css('min-width', 'unset');
+    //         $('.d-o-header__collapse-header-right').prepend($(".d-c-preheader__accessibility"));
+    //     }
+    //     if(exceedsMaximumResolution(767) && !exceedsMaximumResolution(1264)) {
+    //         if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //             $('.d-o-header__mobile-buttons').append($('#d-js-search__toggle'));
+    //         }
+    //     }
+    //     if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //         if($('.d-o-header__tablet-search.d-t-search--active').length == 0 ) {
+    //             if(exceedsMaximumResolution(767)) {
+    //                 $('.d-o-header__tablet-search').append($('.d-o-header__search-container'));
+    //             }
+    //         } else {
+    //             $('.d-o-header__tablet-search').append($('.d-o-header__search-container'));
+    //         }       
+    //     }
+    //     resizeComponent(function(){
+    //         if(exceedsMaximumResolution(1264)) {
+    //             $('.d-o-header__dropdown-lvl-2-container').css('min-width', '1136px');
+    //             if($('.d-c-preheader__container').find('.d-c-preheader__accessibility').length == 0) {
+    //                 $('.d-c-preheader__container').append($(".d-c-preheader__accessibility"));
+    //             }
+    //             if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //                 if($('.d-o-header__desktop-buttons').find('.d-o-header__collapse-footer-button').length == 0) {
+    //                     $('.d-o-header__desktop-buttons').prepend($('.d-o-header__mobile-buttons-login'));
+    //                     $('.d-o-header__desktop-buttons').prepend($('.d-o-header__collapse-footer-button'));
+    //                 }
+    //             }
+    //         } else {
+    //             $('.d-o-header__collapse-header-right').prepend($(".d-c-preheader__accessibility"));
+    //             $('.d-o-header__dropdown-lvl-2-container').css('min-width', 'unset');
+    //             if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //                 if($('.d-o-header__collapse-footer').find('.d-o-header__collapse-footer-button').length == 0) {
+    //                     $('.d-o-header__mobile-buttons').prepend($('.d-o-header__mobile-buttons-login'));
+    //                     $('.d-o-header__collapse-footer').prepend($('.d-o-header__collapse-footer-button'));
+    //                 }
+    //             }
+    //         }
+    //         if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //             if(exceedsMaximumResolution(767) && !exceedsMaximumResolution(1264)) {
+    //                 $('.d-o-header__mobile-buttons').append($('#d-js-search__toggle'));
+    //             } else {
+    //                 $('.d-o-header__desktop-buttons').append($('#d-js-search__toggle'));
+    //             }
+    //         }
+    //         if(!$('.d-c-header').hasClass('d-t-header--new')){
+    //             if($('.d-o-header__tablet-search.d-t-search--active').length == 0 ) {
+    //                 if(exceedsMaximumResolution(767)) {
+    //                     $('.d-o-header__tablet-search').append($('.d-o-header__search-container'));
+    //                 } else {
+    //                     $('.d-o-header__search').append($('.d-o-header__search-container'));
+    //                 }
+    //             }
+    //         }
+    //     })
+    // }
+
+    
+
+
+
+function changeHTML() {
+    var $PSEButton = $('#preheaderIIPSE');
+
+    if (exceedsMaximumResolution(1264)) {
+        $('.d-o-header__dropdown-lvl-2-container').css('min-width', '1136px');
+        if (!$('.d-c-header').hasClass('d-t-header--new')) {
+            $('.d-o-header__desktop-buttons').prepend($('.d-o-header__mobile-buttons-login'));
+            $('.d-o-header__desktop-buttons').prepend($('.d-o-header__collapse-footer-button'));
+            $('.d-o-header__desktop-buttons').append($('#d-js-search__toggle'));
+        }
+        $('body').removeClass('not-scroll');
+
+        $('.d-c-preheader__accessibility').remove();
+        const $desktopWrapper = $('<div class="d-c-preheader__accessibility"></div>');
+        if ($PSEButton.length > 0) { 
+            $desktopWrapper.append($PSEButton); 
+        }
+        const desktopPanel = document.createElement('dav-accessibility-panel');
+        desktopPanel.setAttribute('panel-title', 'Panel de accesibilidad');
+        desktopPanel.setAttribute('title-icon', 'accessibility');
+        $desktopWrapper.append(desktopPanel);
+
+        $('.d-c-preheader__container').append($desktopWrapper);
+
+    } else {
+        $('.d-o-header__dropdown-lvl-2-container').css('min-width', 'unset');
+        $('.d-c-preheader__accessibility').remove(); 
+        const $mobileWrapper = $('<div class="d-c-preheader__accessibility"></div>');
+        const mobilePanel = document.createElement('dav-accessibility-panel');
+        mobilePanel.setAttribute('panel-title', 'Panel de accesibilidad');
+        mobilePanel.setAttribute('title-icon', 'accessibility');
+        $mobileWrapper.append(mobilePanel);
+
+        if ($PSEButton.length > 0) { 
+            $mobileWrapper.append($PSEButton); 
+        }
+
+        $('.d-o-header__collapse-header-right').prepend($mobileWrapper);
+    }
+
+    if (exceedsMaximumResolution(767) && !exceedsMaximumResolution(1264)) {
+        if (!$('.d-c-header').hasClass('d-t-header--new')) {
+            $('.d-o-header__mobile-buttons').append($('#d-js-search__toggle'));
+        }
+    }
+
+    if (!$('.d-c-header').hasClass('d-t-header--new')) {
+        if ($('.d-o-header__tablet-search.d-t-search--active').length === 0) {
+            if (exceedsMaximumResolution(767)) {
+                $('.d-o-header__tablet-search').append($('.d-o-header__search-container'));
+            }
+        } else {
+            $('.d-o-header__tablet-search').append($('.d-o-header__search-container'));
+        }
+    }
+
+    resizeComponent(function () {
+        var $PSEButtonResize = $('#preheaderIIPSE');
+
+        if (exceedsMaximumResolution(1264)) {
+            $('.d-o-header__dropdown-lvl-2-container').css('min-width', '1136px');
+            $('.d-c-preheader__accessibility').remove();
+            const $desktopWrapper = $('<div class="d-c-preheader__accessibility"></div>');
+            if ($PSEButtonResize.length > 0) { $desktopWrapper.append($PSEButtonResize); }
+
+            const desktopPanel = document.createElement('dav-accessibility-panel');
+            desktopPanel.setAttribute('panel-title', 'Panel de accesibilidad');
+            desktopPanel.setAttribute('title-icon', 'accessibility');
+            $desktopWrapper.append(desktopPanel);
+
+            $('.d-c-preheader__container').append($desktopWrapper);
+
+        } else {
+            $('.d-o-header__dropdown-lvl-2-container').css('min-width', 'unset');
+            $('.d-c-preheader__accessibility').remove();
+            const $mobileWrapper = $('<div class="d-c-preheader__accessibility"></div>');
+            const mobilePanel = document.createElement('dav-accessibility-panel');
+            mobilePanel.setAttribute('panel-title', 'Panel de accesibilidad');
+            mobilePanel.setAttribute('title-icon', 'accessibility');
+            $mobileWrapper.append(mobilePanel);
+
+            if ($PSEButtonResize.length > 0) { $mobileWrapper.append($PSEButtonResize); }
+
+            $('.d-o-header__collapse-header-right').prepend($mobileWrapper);
+        }
+
+        if (!$('.d-c-header').hasClass('d-t-header--new')) {
+            if (exceedsMaximumResolution(767) && !exceedsMaximumResolution(1264)) {
+                $('.d-o-header__mobile-buttons').append($('#d-js-search__toggle'));
+            } else {
+                $('.d-o-header__desktop-buttons').append($('#d-js-search__toggle'));
+            }
+        }
+    });
+}
+
+
+
+
+
+    //Genera las animaciones al desplegar los dropdowns en desktop
+    function heightMenus(classResize) {
+        if(exceedsMaximumResolution(1264)) {
+            if(classResize != '') {
+                $(".d-js-header__toggle-lvl-2").each(function(){
+                    $(this).addClass(classResize)
+                })
+            }
+            $(".d-js-header__toggle-lvl-2").off('click.dropdownsLevel2resize')
+            $('header .d-o-header__dropdown-lvl-1').addClass('d-block');
+            $('header .d-o-header__dropdown-lvl-2').addClass('d-block');
+            $('header .d-o-header__dropdown-lvl-3').addClass('d-block');
+            var arrayHeights = []
+            var arrayHeightsLvl3 = []
+            
+            $(".d-js-header__toggle-lvl-2").each(function(){
+                if(exceedsMaximumResolution(1264)) {
+                    var $content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-2-height");
+                    var $contentStyles = $content.find(".d-o-header__dropdown-lvl-2-container");
+                    var ulHeight = 0;
+
+                    $content.removeAttr('style')
+                    $contentStyles.removeClass("d-o-header__dropdown-lvl-2-container--float");
+                    
+                    $content.find('.d-js-header__dropdown-calc').each(function() { 
+                        var currentHeight = $(this).outerHeight();
+                        currentHeight = currentHeight + 80;
+                        if (currentHeight > ulHeight) {
+                            ulHeight = currentHeight; 
+                        }
+                    });
+                    arrayHeights.push(ulHeight+72);
+                    $content.css("height", ulHeight+"px");
+                    $content.css("max-height", ulHeight+"px");
+                    $contentStyles.addClass("d-o-header__dropdown-lvl-2-container--float");
+                }
+            });
+            
+            $(".d-js-header__lvl3").each(function(){
+                var currentHeight = $(this).parents("li").eq(0).find("ul").outerHeight()
+                currentHeight = currentHeight + 80
+                arrayHeightsLvl3.push(currentHeight+72);
+            });
+            $('header .d-o-header__dropdown-lvl-1').removeClass('d-block');
+            $('header .d-o-header__dropdown-lvl-2').removeClass('d-block');
+            $('header .d-o-header__dropdown-lvl-3').removeClass('d-block');
+
+            $(".d-js-header__toggle-lvl-2").on( 'click.dropdownsLevel2resize',function(e){
+                //$(this).addClass('hasResize');
+                if(exceedsMaximumResolution(1264)) {
+                    var index = $(".d-js-header__toggle-lvl-2").index(this); 
+                    if($(this).attr('aria-expanded') == 'false') {
+                        console.log('me ejecuto 0 '+ $(this).attr('aria-expanded'))
+                        console.log(arrayHeights[index])
+                        $(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height', arrayHeights[index] + 'px');
+                        $(this).parents('.d-o-header__dropdown-lvl-1').css("height", arrayHeights[index]+"px");
+                    } else {
+                        if($(this).hasClass('hasResize')) {
+                            console.log('me ejecuto 2')
+                            $(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height', '72px');
+                            $(this).parents('.d-o-header__dropdown-lvl-1').css("height", "72px");
+                            //$(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height', arrayHeights[index] + 'px');
+                            //$(this).parents('.d-o-header__dropdown-lvl-1').css("height", arrayHeights[index]+"px");
+                        } else {
+                            console.log('me ejecuto 3')
+                            $(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height', '72px');
+                            $(this).parents('.d-o-header__dropdown-lvl-1').css("height", "72px");
+                        }
+                    }
+                    closeAlldropdownsLvl3();
+                }
+            })
+            $(".d-js-header__lvl3").click(function(e){
+                if(exceedsMaximumResolution(1264)) {
+                    var sizeActual = $(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height');
+                    var index = $(".d-js-header__lvl3").index(this); 
+                    if(arrayHeightsLvl3[index] > parseInt(sizeActual)) {
+                        $(this).parents("li").find(".d-o-header__dropdown-lvl-2-height").css('height', arrayHeightsLvl3[index] + 'px');
+                        $(this).parents("li").find(".d-o-header__dropdown-lvl-2-height").css('max-height', arrayHeightsLvl3[index] + 'px');
+                        $(this).parents('.d-o-header__dropdown-lvl-1').css('--menu-height', arrayHeightsLvl3[index] + 'px');
+                        $(this).parents('.d-o-header__dropdown-lvl-1').css('height', arrayHeightsLvl3[index] + 'px');
+                    }
+                }
+            })
+            $(".d-js-header__toggle-carousel").off('click.resizeHeaderDropdowns');
+
+//anti-click-rápido
+let _carouselAnimating = false;
+let _carouselAnimTimer = null;
+
+$(".d-js-header__toggle-carousel").on('click.resizeHeaderDropdowns', function(e){
+    if(exceedsMaximumResolution(1264)) {
+
+        if (_carouselAnimating) return;
+
+        closeSearch();
+        closeAlldropdownsLvl3();
+        var $button = $(this);
+        var $content = $(this).parents(`.d-o-dropdown`).eq(0).find(`.d-js-dropdown__content`);
+        var isExpanded = $button.attr('aria-expanded') === 'true';
+        var $itemsContent = $content.find('.d-js-header__toggle-lvl-2');
+        closeAllDropdownslvl2();
+        if(!isExpanded) {
+            if($itemsContent.length == 1) {
+                $content.addClass('d-js-dropdown-lvl2--active');
+                $itemsContent.eq(0).trigger('click');
+                $itemsContent.eq(0).prop('disabled', true);
+                $itemsContent.parents('.d-o-header__carousel-li').find('.d-o-header__dropdown-lvl-2').addClass('d-js-header--force-active');
+            } else {
+                $content.css('--menu-height', '72px');
+                $content.css('height', '72px');
+            }
+            $(this).addClass(`${window.prefixClass.js}--active`);
+            $content.removeClass('d-js-lvl2--expanded');
+            closeMenuDropdowns();
+        } else {
+            $(this).removeClass(`${window.prefixClass.js}--active`);
+        }
+
+        if (_carouselAnimTimer) {
+            clearTimeout(_carouselAnimTimer);
+
+            $content.css('display', '');
+            $content.removeClass('closing');
+        }
+        _carouselAnimating = true;
+        _carouselAnimTimer = setTimeout(function() {
+            _carouselAnimating = false;
+            _carouselAnimTimer = null;
+        }, 620); 
+
+        toggleMenu($(this), $content, 'open', 'closing', true);
+    }
+});
+
+        } else {
+            $(".d-js-header__toggle-lvl-2").each(function(){
+                var $content = $(this).parents("li").eq(0).find(".d-o-header__dropdown-lvl-2-height");
+                var $contentStyles = $content.find(".d-o-header__dropdown-lvl-2-container");
+                $content.attr('style', '');
+                $contentStyles.removeClass("d-o-header__dropdown-lvl-2-container--float");
+                $content.find(".d-o-header__dropdown-lvl-3").each(function(){
+                    $(this).find("ul").attr("style", "");
+                });
+            })
+        }
+    }
+    resizeComponent(heightMenus('hasResize'));
+    //Inicializacion general del componente.
+    function initComponent() {
+        sizeMenuMobile();
+        burgerMenu('#burgerMenu');
+        carrouselMenu();
+        dropdownsLvl1();
+        dropdownsLvl2();
+        dropdownsLvl3();
+        searchHeader();
+        interactionPreHeaderAndSearch();
+        changeHTML();
+        
+        setTimeout(() => {
+            $('.d-o-header__collapse-content').css('height', '');
+            sizeMenuMobile(); // recalcula después de que todo se haya renderizado
+        }, 500);
+    }
+    initComponent()
+
+    // Ajustar menú también en resize
+//     function onResizeHeader() {
+//     heightMenus();
+//     sizeMenuMobile();
+//     changeHTML();
+//     closeMenuDropdowns();
+//     closeAllDropdownslvl2();
+//     closeAlldropdownsLvl3();
+//     closeSearch();
+//     $('body').removeClass('not-scroll');
+// }
+// resizeComponent(onResizeHeader);
+
+}
+
+
+function huInterlinking() {
+
+    function initComponent() {
+        $(document).ready(function() {
+            /* Obtenemos las categorias del interlinking */
+            const categories = document.querySelectorAll('#d-js-interlinking__category');
+
+            /* Iteramos las categorias */
+            categories.forEach(category => {
+                /* Seleccionamos el contenedor que tiene mas enlaces de la categoria */
+                const moreOptions = category.querySelectorAll('.more-options');
+                /* Seleccionamos el boton que muestra los enlaces ocultos de la categoria */
+                const toggleMoreBtn = category.querySelector('.toggle-more');
+                /* Seleccionamos las opciones/enlaces de la categoria */
+                const options = category.querySelectorAll('.d-c-interlinking__category-options li');
+
+                // Ocultar el botón "Mostrar más" si hay 3 o menos opciones
+                if (options.length <= 3) {
+                    toggleMoreBtn.style.display = 'none';
+                }
+
+                /* Agregamos el evento de click al boton de mostrar mas */
+                toggleMoreBtn.addEventListener('click', () => {
+                    /* Preguntamos si los enlaces se encuentran ocultos */
+                    const isHidden = moreOptions[0].classList.contains('hidden');
+                    /* Seleccionamos el contenedor de los enlaces del boton mostrar mas al que dimos click */
+                    const listContainer = $(toggleMoreBtn).siblings(".d-c-interlinking__category-options");
+                    const moreOptionsContainer = $(listContainer).find(".more-options");
+                    
+
+                    $(".d-c-interlinking__category-options").removeClass('expanded');
+
+                    // Contraer otras categorías abiertas
+                    categories.forEach(otherCategory => {
+                        if (otherCategory !== category) {
+                            const otherMoreOptions = otherCategory.querySelectorAll('.more-options');
+                            const otherToggleMoreBtn = otherCategory.querySelector('.toggle-more');
+
+                            otherMoreOptions.forEach(option => option.classList.add('hidden'));
+                            if (otherToggleMoreBtn) {
+                                otherToggleMoreBtn.textContent = 'Mostrar más';
+                            }
+                        }
+                    });
+
+                    // Alternar la visualización de la categoría actual
+                    if (isHidden) {
+                        $(listContainer).addClass('expanded');
+                        moreOptions.forEach(option => option.classList.remove('hidden'));
+                        toggleMoreBtn.textContent = 'Mostrar menos';
+                    } else {
+                        $(listContainer).removeClass('expanded');
+                        moreOptions.forEach(option => option.classList.add('hidden'));
+                        toggleMoreBtn.textContent = 'Mostrar más';
+                    }
+                });
+            });
+        });
+    }
+
+    initComponent();
+
+   
+}
+function searchBar() {
+    function initComponent() {
+
+
+        setTimeout
+            (() => {
+
+                const searchInput = document.querySelector('input[data-qa-id="searchInput"]');
+
+                if (searchInput) {
+                    searchInput.placeholder = 'Busque tarjetas, cuentas, crédito, inversiones y más...';
+                    // console.log('Placeholder actualizado:', searchInput.placeholder);
+                } else {
+                    //console.error('No se encontró el input');
+                }
+
+
+            }, 300);
+
+    }
+    initComponent();
+
+}
+
+function Cookies () {
+    function initComponent () {
+
+      setTimeout(function() {
+        $(".d-c-cookies").removeClass("dnone");
+    }, 1000); 
+
+  //realizamos cambio de tamaño del parrafo dependiendo de la resolución de la pantalla
+      function adjustsizeParagraphCookies() {    
+        var resolutionCurrent = $(window).width();
+        if (resolutionCurrent < 1279) {         
+            $(".d-c-cookies").find('.d-c-cookies__paragraph').find(".d-c-cookies__dav-paragraph").attr('size', '2xs');
+        } 
+        else {          
+          $(".d-c-cookies").find('.d-c-cookies__paragraph').find(".d-c-cookies__dav-paragraph").attr('size', 'xs');
+      }
+    }
+ //asignamos y eliminamos la clase container segun la resolucón
+    if (resolutionCurrent < 768){
+      $(".d-c-cookies").find('.d-c-cookies__container').addClass('container');
+
+    }else{
+      $(".d-c-cookies").find('.d-c-cookies__container').removeClass('container');
+
+    }
+    adjustsizeParagraphCookies();
+    $(window).resize(function() {
+      adjustsizeParagraphCookies();
+    });
+
+    var $cookie = $(".d-c-cookies");
+    var $content = $cookie.find('.d-c-cookies__content');
+    
+    // Aplicamos la animación de entrada al contenido cuando aparece
+    //$cookie.addClass('moveIn');
+
+    $(".dav-button-cookies").click(function() {
+      var $cookie = $(".d-c-cookies");
+      var $content = $cookie.find('.d-c-cookies__content');
+      
+      // Eliminar la clase de animación de entrada (MoveIn)
+      $cookie.css('animation', 'none');
+      $cookie.css('animation', 'slideDownBounce 1s forwards');
+
+      $cookie.on('animationend', function() {
+        // Ocultamos el banner con display: none después de la animación
+        $(this).css('display', 'none');
+      });
+
+  });
+
+  
+   
+  }
+    
+
+    
+    initComponent();
+  
+}
+function Growl () {
+    function initComponent () {
+        if ($(".d-c-growl").length > 0) {
+
+            $(this).removeClass("d-none");
+
+        // Funcion para Cuando se hace clic en el botón de cierre el banner
+        $(".d-c-growl__close").click(function() {
+            $(".d-c-growl").css('animation', 'none');
+            $(".d-c-growl").css('animation', 'slideDownBounce 0.3s ease-in forwards');
+                    
+
+            setTimeout(function() {
+                $(".d-c-growl").addClass('d-none'); 
+            }, 400); 
+
+        });
+
+
+      
+
+        // Cuando la página y los recursos estén completamente cargados
+        $(window).on('load', function() {
+            // Esperamos 2 segundos antes de mostrar el banner con la animación
+            setTimeout(function() {
+                // Eliminamos la clase 'dnone' para hacer visible el banner
+                $(".d-c-growl").removeClass("d-none");
+                // Aplicamos la clase para la animación de salto
+                $(".d-c-growl").addClass("showGrowl");
+            }, 1000); // 2000 ms = 2 segundos de retraso
+        });
+
+
+        //enfocamos el icono de la x
+        $('.d-c-growl__close').on('keydown', function(event) {
+            if (event.key === "Enter" || event.keyCode === 13) {
+                // Simula un clic en el botón de cierre
+                $(".d-c-growl__close").click();
+            }
+        });
+
+        // Esperamos 6 segundos después de que la página se haya cargado y cookies haya desaparecido   
+            // Después de 6 segundos, eliminamos la clase hideGrowl (si existe)
+            $(".d-c-growl").removeClass('hideGrowl');
+            //$(".d-c-growl").addClass('showGrowl');     
+        }
+
+
+//agregamos un scroll a los 8 segundo dando tiempo que se calcule la altura el banner 
+setTimeout(function() {
+    var $content = $('.d-c-growl');
+    //$content.css('overflow-y', 'auto');
+    $content.addClass('scrollable');
+     }, 8000); 
+     }
+
+     
+      
+    initComponent();
+   
+}
+function Inline () {
+    function initComponent () {
+
+        if ($(".d-c-inline-alert").length > 0){
+
+            setTimeout(function() {
+                $(".d-c-inline-alert").removeClass("dnone");
+        
+            }, 1000); 
+            
+
+            //$(this).removeClass("dnone");
+            var $iconosDiv = $('.d-c-inline-alert__content-icon');
+            var $textDiv = $('.d-c-inline-alert__text');
+            var $alertContentDiv = $('.d-c-inline-alert__content'); 
+      
+            // Función para mover el div .d-c-inline-alert__text dependiendo del tamaño de la pantalla
+            function ajustarUbicacion() {
+                if (! exceedsMaximumResolution(1279)) { 
+                    // Mover el div .d-c-inline-alert__text
+                    if (!$textDiv.parent().is($alertContentDiv)) {
+                        $alertContentDiv.append($textDiv); 
+                    }
+                } else {  
+                    // Mover el div .d-c-inline-alert__text a su lugar original entre los iconos
+                    if (!$textDiv.parent().is($iconosDiv)) {
+                        $textDiv.insertAfter($('.d-c-inline-alert-icon:first'));  // Coloca el texto entre los iconos
+                    }
+                }
+            }  
+          
+                function ajustarIconStart() {
+                    if (exceedsMaximumResolution(1279)) {
+                        var $contenedor = $('.d-c-inline-alert__content-icon');
+                        var $icon = $('.d-c-inline-alert-icon.icon-information');  
+                        var $contentIcon = $('.d-c-inline-alert__content-icon'); 
+                        var $text = $('.d-c-inline-alert__text');   
+                        var $iconClose = $('.iconClose');           
+                        // Esperar un poco para que todo el contenido se renderice
+                        setTimeout(function() {
+                            var alturaContenedor = $contenedor[0].getBoundingClientRect().height;
+                            console.log("Altura del contenedor después de renderizar: " + alturaContenedor);
+            
+                            if (alturaContenedor > 42) {
+                                console.log("Mayor a 74, agregar la clase");
+                                $icon.addClass('iconInlineStart');
+                                $contentIcon.addClass('iconInlineStart');
+                                $text.addClass('iconInlineStart');
+                                $iconClose.addClass('inlineIconClose');
+                            } else {
+                                console.log("Menor a 74, quitar la clase");
+                                $icon.removeClass('iconInlineStart');
+                                $contentIcon.removeClass('iconInlineStart');
+                                $contentIcon.addClass('inlineCenter');
+                                $text.removeClass('iconInlineStart');
+                                $text.addClass('inlineCenter');
+                                $iconClose.removeClass('inlineIconClose');
+                            }
+                        }, 1000); // Esperar 100ms antes de calcular la altura
+                    }
+                }
+            
+                // Llamar a la función cuando el documento esté listo
+                ajustarIconStart();
+            
+              
+
+
+            
+           
+   
+            $(".d-c-inline-close").click(function() {
+                $(".d-c-inline-alert").addClass('hideInline');
+
+
+                setTimeout(function() {
+                    $(".d-c-inline-alert").addClass('dnone').css("display", "none"); ; 
+                }, 400); 
+            });
+            // Llamar a la función cuando se cargue la página y cuando cambie el tamaño de la ventana
+            $(window).resize(ajustarUbicacion);
+            
+            // Llamar a la función inicial
+            ajustarUbicacion();
+
+             //vamos a agregar una variante dependiendo si existe el icono de la izquierda o no
+            if ($('dav-icon[name="information"]').length > 0) {
+                // Si existe, verifica si los elementos tienen la clase 'noIcon' y, si la tienen, la elimina
+                if ($('.d-c-inline-alert__content').hasClass('noIcon')) {
+                  $('.d-c-inline-alert__content').removeClass('noIcon');
+                }
+                if ($('.d-c-inline-alert__content-icon').hasClass('noIcon')) {
+                  $('.d-c-inline-alert__content-icon').removeClass('noIcon');
+                }
+                if ($('.d-c-inline-alert__text').hasClass('noIcon')) {
+                  $('.d-c-inline-alert__text').removeClass('noIcon');
+                }
+              } else {
+                // Si no existe el icono, agrega la clase 'noIcon'
+                $('.d-c-inline-alert__content').addClass('noIcon');
+                $('.d-c-inline-alert__content-icon').addClass('noIcon');
+                $('.d-c-inline-alert__text').addClass('noIcon');
+              }
+
+      
+
+            $('.d-c-inline-alert button').on('click keydown', function(event) { 
+                if (event.type === "click" || event.key === "Enter" || event.key === " " || event.keyCode === 13 || event.keyCode === 32) {
+                    event.preventDefault();
+                    
+                    // Cierra el banner
+                    $(".d-c-inline-alert").addClass('hideInline');
+                    
+                    setTimeout(function() {
+                        $(".d-c-inline-alert").addClass('dnone');
+                    }, 400);
+                }
+            });
+            
+            
+            
+        
+
+
+        $('.lfr-layout-structure-item-com-liferay-journal-content-web-portlet-journalcontentportlet').each(function() {
+            if ($(this).find('.d-c-inline-alert').length) {
+              $(this).addClass('d-t-inline--sticky');
+            }
+          });
+
+          
+
+        }
+
+        
+       
+
+
+       
+
+
+
+}
+      
+    initComponent();
+   
+}
+function huCardInteractive() {
+    //Rectifica si esta desplegada la card
+    function isOpen (ariaExpand) {
+        if(ariaExpand == 'true' || ariaExpand == true) {
+            return true;
+        } else {
+            return false
+        }
+    }
+    //Funcion abrir o cerrar card
+    function toggleInteractiveCard($card) {
+        var cardState = $card.attr('aria-expanded');
+        var cardContent = $card.parents('.d-t-card-interactive__info');
+        var cardBg = $card.parents('.d-t-card-interactive__front');
+        if(isOpen(cardState)){
+            $card.attr('aria-expanded', 'false');
+            cardContent.removeClass('d-js-card-interactive__info--active');
+            cardBg.removeClass('d-t-card-interactive__front--active')
+        } else {
+            $card.attr('aria-expanded', 'true');
+            cardContent.addClass('d-js-card-interactive__info--active');
+            cardBg.addClass('d-t-card-interactive__front--active')
+            closeAllCard($card)
+        }
+    }
+    //Cerrar todas las cards menos la activa
+    function closeAllCard($activeCard) {
+        $('.d-js-card-interactive__btn').not($activeCard).each(function(){
+            var cardState = $(this).attr('aria-expanded');
+            var cardContent = $(this).parents('.d-t-card-interactive__info');
+            var cardBg = $(this).parents('.d-t-card-interactive__front');
+            if(isOpen(cardState)) {
+                $(this).attr('aria-expanded', 'false');
+                cardContent.removeClass('d-js-card-interactive__info--active');
+                cardBg.removeClass('d-t-card-interactive__front--active');
+            }
+        })
+    }
+    function initComponent() {
+        $('.d-js-card-interactive__btn').click(function(){
+            toggleInteractiveCard($(this));
+        })
+    }
+    initComponent();
+}
+function filterSearch() {
+    function initComponent() {
+       
+	Liferay.on('allPortletsReady', function () {
+		const categoriesBox = document.querySelector('.d-c-filter-searcher__box-categories-tags');
+		const tagsBox = document.querySelector('.d-c-filter-searcher__box-tags');
+
+		if (categoriesBox && !tagsBox) {
+			categoriesBox.classList.add('no-tags-visible');
+		}
+	});
+
+
+
+    }
+
+    initComponent();
+    
+}
+$(document).ready(function () {
+    actualizeVarsResolution();
+    activateDropodowns();
+    preheader ();
+    SearchResults ();
+    bannerMedium ();
+    searchBar();
+    //cardVideo();
+    Cookies ();
+    Growl ();
+    Inline ();
+    bannerCentral ();
+    huInterlinking();
+    hu06header();
+    cardPaises();
+    huCardInteractive();
+    filterSearch();
+});
+function preheader () {
+    function initComponent () {
+
+       
+     
+
+
+    //agregamos funciones para redirigir focus en mobile cuando algun dropdpwn este abierto
+    var $buttonCarruselItems = $(".item-focuseable");
+    var $dropdownPreheader= $(".d-t-dropdown__btn-preheader");
+    var $dropdownItems = $(".d-t-dropdown__item");
+    const $brandMenu = $('.d-o-header__brand-menu');
+    
+
+    function handleButtonFocus(){
+        // Escuchar el evento keydown para manejar Tab y Shift + Tab
+        $buttonCarruselItems.on('keydown', function(e) {
+            var index = $buttonCarruselItems.index(this); // Obtener el índice del botón actual
+            //console.log("key down en item", index);
+   
+            // Detectar si es una tecla Tab
+            if (e.keyCode === 9) {
+                var $openDropdown = $(".d-t-dropdown__btn[aria-expanded='true']");
+                // Si estamos en el último item y estamos avanzando (Tab sin Shift)
+                if (index === $buttonCarruselItems.length - 1 && !e.shiftKey) {
+                  
+                    //var $openDropdown = $(".d-t-dropdown__btn[aria-expanded='true']");
+                   
+                    // Si hay un dropdown abierto
+                    if ($openDropdown.length > 0) {
+                        var $dropdownContent = $openDropdown.closest('.d-t-dropdown').find('.d-t-dropdown__content');
+                        var $firstDropdownItem = $dropdownContent.find(".d-t-dropdown__item").first();
+                        $firstDropdownItem.focus();
+                        e.preventDefault();  // Prevenir la acción predeterminada de Tab
+
+                        
+                    } else {
+                        // Si no hay un dropdown abierto, mover al primer ítem de dropdown globalmente
+                        $dropdownItems.first().focus();
+                        e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                    }
+                } 
+               
+                
+                else if (index === 0 && e.shiftKey) {
+                    // Si estamos en el primer ítem y retrocedemos (Shift + Tab)
+                    //console.log("estoy en el primer item del carrusel y retrocediendo");
+                    var $dropdownItemsFirst = $dropdownItems.first();
+                    //$dropdownItemsFirst.focus();
+                    //e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                }
+                // Si no estamos en el primer o último ítem, solo movemos el foco entre los ítems
+                else if (e.shiftKey) {
+                    // Si estamos retrocediendo (Shift + Tab)
+                    var prevItem = $buttonCarruselItems.eq(index - 1);
+                    prevItem.focus();
+                    e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                } else {
+                    // Si estamos avanzando (Tab sin Shift)
+                    var nextItem = $buttonCarruselItems.eq(index + 1);
+                    nextItem.focus();
+                    e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                }
+            }
+        });
+        $dropdownItems.on('keydown', function(e) {
+            var index = $buttonCarruselItems.index(this); // Obtener el índice del botón actual
+            //console.log("key down en item", index);
+   
+            // Detectar si es una tecla Tab
+            if (e.keyCode === 9) {
+                var $openDropdown = $(".d-t-dropdown__btn[aria-expanded='true']");
+                // Si estamos en el último item y estamos avanzando (Tab sin Shift)
+                if (index === $dropdownItems.length - 1 && !e.shiftKey) {
+
+                    console.log("ultimo item del drop");
+                    //e.preventDefault(); // Prevenimos el comportamiento predeterminado de Tab
+                    $brandMenu.focus(); 
+                  
+                  
+                } 
+            }
+        })      
+    }
+
+    function handleDropFocus() {
+        // Seleccionamos solo los ítems del dropdown que está abierto actualmente
+        var $openDropdown = $(".d-t-dropdown__btn[aria-expanded='true']");
+    
+        // Aseguramos que el dropdown esté abierto
+        if ($openDropdown.length > 0) {
+            var $dropdownContent = $openDropdown.closest('.d-t-dropdown').find('.d-t-dropdown__content');
+            var $dropdownItems = $dropdownContent.find('.d-t-dropdown__item'); // Seleccionamos solo los ítems del dropdown abierto
+            
+            var isLastItem = false;  // Variable para identificar si estamos en el último ítem
+            
+            // Escuchar el evento focus en lugar de keydown para detectar el foco
+            $dropdownItems.on('focus', function() {
+                var index = $dropdownItems.index(this);  // Obtener el índice del ítem con el foco
+                console.log("Foco actual en el item: ", this);  // Ver qué ítem tiene el foco
+                console.log("Índice del ítem actual: ", index);
+    
+                // Si estamos en el último item y no estamos retrocediendo (Shift + Tab)
+                if (index === $dropdownItems.length - 1) {
+                    isLastItem = true;  // Marcar que estamos en el último ítem
+                } else {
+                    isLastItem = false;  // Resetear si no estamos en el último ítem
+                }
+            });
+    
+            // Detectar la tecla Tab cuando estemos en el último ítem
+            $(document).on('keydown', function(e) {
+                if (e.keyCode === 9 && isLastItem && !e.shiftKey) {
+                    // Prevenir el comportamiento predeterminado de Tab
+                    console.log("Último ítem del dropdown, moviendo foco a #brandMenu");
+                    e.preventDefault();  // Prevenir el comportamiento predeterminado de Tab
+    
+                    // Mover el foco directamente a #brandMenu
+                    $brandMenu.focus();
+                    isLastItem = false;  // Resetear el estado después de mover el foco
+                }
+                // Detectar cuando se presiona Shift + Tab estando en #brandMenu
+            if (e.keyCode === 9 && e.shiftKey && document.activeElement === $brandMenu[0]) {
+                console.log("Shift + Tab presionado en #brandMenu, moviendo foco al último ítem del dropdown");
+                e.preventDefault();  // Prevenir el comportamiento predeterminado de Tab
+                var $lastItem = $dropdownItems.last(); // Obtener el último ítem del dropdown
+                $lastItem.focus();  // Mover el foco al último ítem del dropdown
+                isLastItem = true;  // Marcar que estamos en el último ítem
+            }
+            });
+        }
+    }
+
+//handleDropFocus();
+
+    function handleDropdownFocus() {
+        // Escuchar el evento keydown en todos los items del dropdown
+        $dropdownItems.on('keydown', function(e) {
+            // Verificar si se presiona Shift + Tab (e.shiftKey para Shift)
+            if (e.keyCode === 9 && e.shiftKey) {
+                // Encontrar el dropdown que está abierto
+                var $openDropdown = $(".d-t-dropdown__btn[aria-expanded='true']");
+    
+                if ($openDropdown.length > 0) { // Si hay un dropdown abierto
+                    var $dropdownContent = $openDropdown.closest('.d-t-dropdown').find('.d-t-dropdown__content');
+                    var $firstDropdownItem = $dropdownContent.find(".d-t-dropdown__item").first(); // Primer item del dropdown
+                    
+                    // Si el foco está en el segundo item del carrusel, movemos al primero
+                    if (document.activeElement === $buttonCarruselItems.eq(1)[0]) {
+                        //console.log("Focus en el segundo item, moviéndolo al primer item");
+                        $buttonCarruselItems.first()[0].focus();
+                        e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                    }
+    
+                    // Si el foco está en el primer item del dropdown, lo movemos al último botón del carrusel
+                    if ($firstDropdownItem.length > 0 && document.activeElement === $firstDropdownItem[0]) {
+                        //console.log("Focus hacia el último button del carrusel");
+                        var $lastCarruselItem = $buttonCarruselItems.last();
+                        if ($lastCarruselItem.length > 0) {
+                            $lastCarruselItem[0].focus(); // Aquí es seguro acceder a [0] porque ya hemos comprobado que existe
+                            e.preventDefault();  // Prevenir la acción predeterminada de Tab
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function isMobile() {
+        return window.innerWidth <= 1264;  // Ajusta según tu necesidad
+    }
+
+    function handleDropdownKeydown() {
+        if (isMobile()) {
+
+            //console.log("estamos en mobile");
+            // Si estamos en móvil, escuchamos los keydown en los items del dropdown
+            $dropdownPreheader.on('keyup', function(e) {
+
+                //console.log("escuchando el enter");
+                var $currentDropdownItem = $(this);
+                var isDropdownOpen = $currentDropdownItem.attr('aria-expanded') === 'true';
+
+                // Si el dropdown está abierto, manejamos el foco
+                setTimeout(function() {
+                    if (isDropdownOpen) {
+                        //console.log("dropdown abierto");
+                        // Llamamos a handleButtonFocus y handleDropdownFocus solo si hay un dropdown abierto
+                        handleButtonFocus(); 
+                        handleDropdownFocus();
+                        handleDropFocus()
+                    } else {
+                        //console.log("dropdown cerrado");
+                    }
+                }, 100);
+
+            });
+        }
+    }
+
+    function anyDropdownOpen() {
+        if (isMobile()) {
+
+            //console.log("estamos en mobile");
+            // Si estamos en móvil, escuchamos los keydown en los items del dropdown
+            $(".button-carrusel").on('click keydown', function(e) {
+
+                //console.log("escuchando el focus en cualquier dropdpwon");
+                var isAnyDropdownOpen = $(".d-t-dropdown__btn").filter(function() {
+                    return $(this).attr('aria-expanded') === 'true';
+                }).length > 0;
+
+                if (isAnyDropdownOpen) {
+                    //console.log("Al menos un dropdown está abierto");                    
+                    //$(".d-t-dropdown__item").attr("tabindex", "-1");
+                  
+                }
+                else {
+                    // Si ninguno de los dropdowns está abierto, poner tabindex="0" a todos los items
+                    //console.log("Ningún dropdown está abierto");                    
+                    //$(".d-t-dropdown__item").attr("tabindex", "1");
+                    //$(".button-carrusel").attr("tabindex", "0");
+
+                    $(".d-o-header__search").removeClass("hiddeTanHeadder");
+                    $(".d-o-header__desktop-menu").removeClass("hiddeTanHeadder");
+                    $(".d-o-header__collapse-footer").removeClass("hiddeTanHeadder");
+                }
+
+            });
+        }
+    }
+
+
+
+    function handleResizePreheader() {
+        if (!isMobile()) {
+            $(".d-o-header__search").removeClass("hiddeTanHeadder");
+            $(".d-o-header__desktop-menu").removeClass("hiddeTanHeadder");
+            $(".d-o-header__collapse-footer").removeClass("hiddeTanHeadder");
+        } 
+      }
+
+
+      // Llama la función al cargar la página
+      handleResizePreheader();
+  
+  // Escucha el evento de resize para cuando el usuario cambie el tamaño de la ventana
+  $(window).resize(function() {
+    handleResizePreheader();
+  });
+
+
+  function adjustRoles() {
+    var ulElement = $('#d-js-preheader-btn-group');
+    var listItems = $('.d-c-preheader-item');
+
+    if (isMobile()) {
+        // Para dispositivos móviles: role "tablist" en el ul, sin role en los li
+        ulElement.attr('role', 'tablist');
+        listItems.removeAttr('role');
+    } else {
+        // Para dispositivos de escritorio: role "menubar" en el ul y "menuitem" en los li
+        ulElement.attr('role', 'menubar');
+        listItems.attr('role', 'menuitem');
+    }
+}
+
+// Llamar la función al cargar la página y al redimensionar la ventana
+adjustRoles();
+
+$(window).resize(function() {
+    adjustRoles();
+});
+
+
+    let usingTab = false;
+
+    // Detectar si el usuario está usando Tab para navegar
+    $(document).on("keydown", function(e) {
+        if (e.key === "Tab") {
+            usingTab = true;
+        }
+    });
+    
+    // Resetea la variable si el usuario deja de usar Tab
+    $(document).on("mousedown", function() {
+        usingTab = false;
+    });
+    
+    if (isMobile()) {
+        $buttonCarruselItems.on("focus", function() {
+            if (usingTab) { // Solo si está navegando con Tab
+                // Obtener el índice del botón que tiene el foco
+                var index = $buttonCarruselItems.index(this);   
+                // Si el foco está en el último ítem del carrusel
+                if (index === $buttonCarruselItems.length - 1) {
+                    // Cambiar el tabindex de los ítems del dropdown a 1
+                    $dropdownItems.attr("tabindex", "1");
+                } else {
+                    // Si no está en el último ítem, cambiar el tabindex de los ítems del dropdown a -1
+                    $dropdownItems.attr("tabindex", "-1");
+                }
+            }
+        });
+    }
+
+    var scrollPosition = $(window).scrollTop();
+    $(window).scrollTop(scrollPosition);
+    
+
+
+
+    handleDropdownKeydown(); 
+    anyDropdownOpen();
+
+ 
+
+
+        $('.d-t-dropdown__content').on('click', function(event) {
+            event.stopPropagation();
+        });
+     
+
+// Seleccionamos el div con las clases especificadas
+        //funcion para calcular el ancho de las li del preheader y mantener su tamaño al hacer resize        
+        function calculateItemWidths() {
+            const $items = $('.d-c-preheader-item'); 
+            $items.each(function() {
+                const itemWidth = $(this).outerWidth(true); 
+                $(this).data('calculated-width', itemWidth);
+            });
+        }
+        
+        function applyItemWidths() {
+            const $items = $('.d-c-preheader-item');
+            $items.each(function() {
+                const calculatedWidth = $(this).data('calculated-width'); 
+                if (calculatedWidth) {
+                    $(this).css('width', calculatedWidth); 
+                }
+            });
+        }
+
+        $(window).on('resize', function() {
+            clearTimeout(this.resizeTimeout);
+            this.resizeTimeout = setTimeout(function() {
+                calculateItemWidths();
+                applyItemWidths();
+            }, 150); 
+        });
+
+
+    
+       
+        
+ // Maneja el clic en el botón del dropdown      
+    const $tabs = $('.d-t-preheader--new .d-c-preheader-item:not(.item-side)');
+    const $dropdownBtn = $('.d-t-preheader--new .d-t-dropdown__btn-preheader');
+    const $tabContainer = $('.d-t-preheader--new #d-js-preheader-btn-group');
+    const $tabHighlighter = $('.d-t-preheader--new .d-c-preheader-line');
+   
+
+    // Función para manejar el clic en las pestañas y dropdowns
+    const handleTabClick = function(e) {
+        e.stopPropagation(); // Prevenir la burbuja del evento
+    
+        let $clickedTab = $(this).hasClass('d-t-dropdown__btn-preheader')
+            ? $(this).closest('.d-c-preheader-item')
+            : $(this);
+
+           
+        // Verificar que la pestaña clicada no tenga la clase .item-side
+        if ($clickedTab.hasClass('item-side')) return;    
+        const item = $tabs.index($clickedTab); // Obtener el índice de la pestaña   
+        if (item === -1) return; // Si no se encontró la pestaña, salir
+        if (item === 0 || item === 1) {
+
+            // Cerrar todos los dropdowns cuando le doy click a una tab
+            let $allDrops = $(".d-t-dropdown__btn");
+            // Cierra todos los otros dropdowns
+
+            $(".d-o-header__search").removeClass("hiddeTanHeadder");
+            $(".d-o-header__desktop-menu").removeClass("hiddeTanHeadder");
+            $(".d-o-header__collapse-footer").removeClass("hiddeTanHeadder");
+
+
+            $allDrops.each(function () {
+                let $otherDropdown = $(this);
+                if ($otherDropdown.attr("aria-expanded") === "true") {
+                    let otherContent = $otherDropdown.siblings(".d-t-dropdown__content");
+                    otherContent.stop(true, true).slideUp(100).removeClass('expand').addClass('rebounce');
+                    $otherDropdown.attr("aria-expanded", "false").removeClass(`${window.prefixClass.js}--active`);
+                }
+            });
+
+        }
+
+        
+    
+        if (! exceedsMaximumResolution(1264)){
+
+    // Remover la clase 'active' de todas las pestañas
+        $tabs.removeClass('d-t-btn-preheader--active');
+        $tabs.find('button').removeClass('bold');
+        $tabs.find('button').addClass('light');
+        $tabs.find('.d-c-line').removeClass('d-c-preheader-line');
+        
+        // Agregar la clase 'active' a la pestaña clicada
+        $clickedTab.addClass('d-t-btn-preheader--active');
+        $clickedTab.find('button').removeClass('light');
+        $clickedTab.find('button').addClass('bold'); 
+        $tabs.find('.d-c-line').addClass('d-c-preheader-line');
+
+        }
+
+
+        $(window).on('resize', function() {
+            // Verifica si el tamaño de la ventana es de escritorio (puedes ajustar el valor)
+            if ($(window).width() >= 1024) { // Ajusta el valor de 1024px según sea necesario
+                // Recorre todos los elementos con la clase 'd-c-preheader-item'
+                $('.d-c-preheader-item').each(function() {
+                    var $item = $(this);
+                    // Verifica que no tenga la clase 'item-side'
+                    if (!$item.hasClass('item-side')) {
+
+                        $item.find(".button-carrusel").removeClass("light"); 
+                        // Verifica si tiene la clase 'd-t-btn-preheader--active'
+                        if ($item.hasClass('d-t-btn-preheader--active')) {
+                            // Elimina la clase 'd-t-btn-preheader--active'
+                            $item.removeClass('d-t-btn-preheader--active');
+                            $item.find(".button-carrusel").removeClass("bold");                                                      
+                            $item.find(".button-carrusel").blur();
+                        }
+                       
+                    }
+                });
+            }
+        });
+        
+    
+        // Calcular la posición acumulada de todas las pestañas anteriores
+        let positionTab = 0;
+        $tabs.slice(0, item).each(function() {
+            positionTab += $(this).outerWidth(true); // Sumar el ancho de cada pestaña anterior
+        });
+    
+        const containerPosition = $tabContainer.offset().left - 16; // Ajusta según sea necesario
+
+    
+        // Calcular la posición y el ancho del resaltador
+        const highlightPosition = positionTab + containerPosition; // Ajustar para el contenedor
+        const newHighlightWidth = $clickedTab.outerWidth(true); // Obtener el ancho de la pestaña clicada    
+        // Usar setTimeout para asegurar que se aplique el estilo después del DOM
+        setTimeout(() => {
+            $tabHighlighter.css({
+                width: newHighlightWidth, // Cambiar el ancho del resaltador
+                transform: `translateX(${highlightPosition}px)`, // Mover el resaltador
+                opacity: 1, // el resaltador sea visible
+                left: 1,
+            });
+        }, 0);
+    };
+    
+    // Escuchar el clic en los botones de dropdown y las pestañas
+    if (!$('body').hasClass('has-edit-mode-menu')){
+        $dropdownBtn.on('click', handleTabClick);
+
+    }
+   
+    $tabs.on('click', handleTabClick);
+
+    $(window).on('resize', function() {
+        const activeTab = $tabs.filter('.d-t-btn-preheader--active');
+        if (activeTab.length > 0) {
+            if (!$('body').hasClass('has-edit-mode-menu')){
+                // Simulamos un evento de clic en la pestaña activa
+            handleTabClick.call(activeTab[0], $.Event('click'));
+
+            }
+            
+        }
+    });
+   
+ 
+    function heightMenusPreheader($dropdown) {
+        if (exceedsMaximumResolution(1264)) {
+            const $contentContainer = $dropdown.find('.d-t-dropdown__container-box'); // Contenedores internos
+            
+            // Verificar si .d-t-dropdown__container-box está presente
+            if ($contentContainer.length > 0) {
+                // Agregar la clase d-block para poder calcular la altura
+                $contentContainer.addClass('d-block');
+    
+                let maxHeight = 0; // Variable para almacenar la altura máxima
+    
+                // Iterar sobre cada contenedor para encontrar el que tenga más elementos
+                $contentContainer.each(function() {
+                    const itemCount = $(this).find('.d-t-dropdown__item').length; // Contar los items
+                    const heightValue = $(this).outerHeight(true); // Calcular altura ajustada
+    
+                    // Actualizar maxHeight si este contenedor tiene más elementos
+                    if (itemCount > 0 && heightValue > maxHeight) {
+                        maxHeight = heightValue + 32 + 25; // Guardar la altura máxima ajustada
+                    }
+                });
+    
+                // Eliminar la clase d-block después de calcular
+                $contentContainer.removeClass('d-block');    
+                // Asignar la altura calculada al contenido
+                $dropdown.css('--menuPreheader-height', maxHeight + 'px'); // Asignar la variable CSS
+            }
+        }
+    }
+    
+    
+        // Llama a la función al abrir el dropdown
+        $('.d-t-dropdown__btn').on('click keydown', function() {
+                const $dropdown = $(this).siblings('.d-t-dropdown__content'); // Selecciona el dropdown correspondiente
+                heightMenusPreheader($dropdown); // Llama a la función con el dropdown específico
+           
+        });
+       
+
+     //agregamos clase container dependiendo de la resolución del componente   
+        if (exceedsMaximumResolution(767)) {
+        $(".d-c-preheader__container").addClass("container");
+        $(".d-c-preheader-btn-group_container").removeClass("container");
+
+    } else {
+        $(".d-c-preheader__container").removeClass("container");
+        $(".d-c-preheader-btn-group_container").addClass("container");
+    }
+ 
+        function cubicBezier(p0, p1, p2, p3, t) {
+            // Calcula el valor de Bezier en el tiempo t para los puntos de control dados
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+            
+            const p = uuu * p0; // (1-t)^3 * p0
+            const p1s = 3 * uu * t * p1; // 3*(1-t)^2 * t * p1
+            const p2s = 3 * u * tt * p2; // 3*(1-t) * t^2 * p2
+            const p3s = ttt * p3; // t^3 * p3
+            
+            return p + p1s + p2s + p3s; // Sumamos los puntos
+        }
+        
+        $.easing.customEase = function (x, t, b, c, d) {
+            // Parametros: x = tiempo actual, t = tiempo transcurrido, b = valor inicial, c = cambio de valor, d = duración
+            const p0 = 0; // Inicio (x=0, y=0)
+            const p1 = 0.47; // Primer punto de control (x=0.47, y=0)
+            const p2 = 0.23; // Segundo punto de control (x=0.23, y=1)
+            const p3 = 1; // Fin (x=1, y=1)
+            
+            let progress = t / d; // Normaliza el tiempo actual
+            
+            let bezierValue = cubicBezier(p0, p1, p2, p3, progress); // Calcula el valor Bezier
+            return b + (c * bezierValue); // Calcula el valor final de la animación
+        };
+
+        
+        if (! exceedsMaximumResolution(1264)) {
+            $('.d-c-preheader-red-line').addClass('show');
+            
+        } else {
+            $('.d-c-preheader-red-line').removeClass('show');
+        }
+
+         //agregamos estilos a tab seleccionada
+        $('#d-js-preheader-btn-group .item').on('click', function(event) {
+            adjustBorders();
+        });
+
+        //agregamos estilos a tab-dropdown seleccionada
+        $('#d-js-preheader-btn-group .d-t-dropdown__btn').on('click', function(event) {
+            adjustBorders();
+        });
+
+        
+       //ahora calculamos el desplazamiento del carrusel 
+       const $container = $('#d-js-preheader-btn-group');
+       const $scrollLeft = $('#scroll-left');
+       const $scrollRight = $('#scroll-right');
+
+       //let currentIndex = 0; // Empezamos con el índice en 0 (primer ítem)
+       let scrollPositions = [];
+       let lastScrollAmount = 0;
+       let scrollHistory = [];  // Array para almacenar los valores de scrollLeft
+
+
+  
+       function getItemWidthAtIndex(index) {
+        if ($container.length > 0) {
+            const $items = $container.find('.d-c-preheader-item');
+            if ($items.length > index) {
+                // Forzar reflujo utilizando offsetWidth (esto fuerza la actualización del layout)
+                const forcedReflow = $items.eq(index)[0].offsetWidth;  // Forzamos reflujo
+                //console.log(`Reflujo forzado para el ítem ${index}:`, forcedReflow);
+            
+                // Obtener el ancho del ítem con márgenes
+                const itemWidth = $items.eq(index).outerWidth(true);
+                //console.log(`Item ${index} width (actualizado): `, itemWidth);  // Verificamos el tamaño del ítem
+                return itemWidth;
+            }
+        }
+        return 0; 
+       }
+  
+       let currentIndex = 0;  // Asegúrate de que esta variable no se resetee a cero accidentalmente
+
+
+       let itemPositions = []; // Array para almacenar las posiciones de los items al hacer clic hacia la derecha
+
+
+
+      /*
+       let index = 1;  // Comenzamos con el primer ítem
+       let containerWidth = $container.outerWidth() - 7;  // Ancho del contenedor sin el controlador
+       
+       function scrollToDirection(direction) {
+           if ($container.length === 0) {
+               console.log('Contenedor no encontrado');
+               return;
+           }
+       
+           let displacement = 0;  // Desplazamiento que necesitamos hacer
+           let currentItemWidth = 0;  // Ancho del ítem actual
+       
+           // Paso 1: Recorrer todos los ítems y buscar el primero oculto
+           for (let i = index; i <= $container.find('.button-carrusel').length; i++) {
+               let currentItem = $container.find('.button-carrusel').eq(i - 1);
+               let itemLeft = currentItem.offset().left;
+               let itemRight = itemLeft + currentItem.outerWidth();
+               let containerLeft = $container.offset().left;
+               let containerRight = containerLeft + containerWidth;
+       
+               // Si el ítem está completamente fuera del contenedor (oculto), lo saltamos
+               if (itemRight <= containerLeft || itemLeft >= containerRight) {
+                   console.log(`Ítem ${i} está oculto`);
+                   continue;  // Si está oculto, seguimos con el siguiente ítem
+               } else {
+                   // Si el ítem está visible, guardamos el índice y salimos del bucle
+                   index = i;  // Actualizamos el índice al primer ítem visible
+                   console.log(`Ítem ${i} visible`);
+                   break;
+               }
+           }
+       
+           // Paso 2: Evaluar si el ítem actual está completo o parcial
+           let currentItem = $container.find('.button-carrusel').eq(index - 1);
+           let itemLeft = currentItem.offset().left;
+           let itemRight = itemLeft + currentItem.outerWidth();
+           let containerLeft = $container.offset().left;
+           let containerRight = containerLeft + containerWidth;
+       
+           if (itemLeft >= containerLeft && itemRight <= containerRight) {
+               // Si el ítem está completamente visible
+               console.log(`Ítem ${index} está COMPLETO`);
+               displacement = currentItem.outerWidth();  // Desplazamos por el ancho completo del ítem
+               index++;  // Avanzamos al siguiente ítem
+           } else {
+               // Si el ítem está parcialmente visible
+               console.log(`Ítem ${index} está PARCIAL`);
+               displacement = containerRight - itemRight;  // Lo que falta para que sea completamente visible
+           }
+       
+           // Actualizamos la posición del carrusel con el desplazamiento calculado
+           let currentScroll = $container.scrollLeft();
+           let newScroll = currentScroll + displacement;
+           let maxScroll = $container[0].scrollWidth - containerWidth;
+           newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+       
+           console.log(`Desplazamiento calculado: ${displacement}`);
+           $container.stop(true, true).scrollLeft(newScroll);
+       
+           // **Depuración**: Verificamos el estado final del carrusel después del movimiento
+           console.log('Estado final del carrusel:', $container.scrollLeft());
+       }
+       
+     */
+       let index = 0; // Valor inicial
+       const $items = $('.item-focuseable'); // Todos los ítems del carrusel
+       const itemWidth = $items.first().outerWidth(); // Ancho de un ítem
+       let isPartialMoved = false; // Estado para controlar si ya hemos movido un ítem parcial
+       lastItem = null;
+       
+       // Paso 1: Detectar el siguiente índice visible
+       // Función para obtener el siguiente índice visible
+    function getNextVisibleIndex(currentIndex, direction = 'right') {
+        console.log("Índice actual:", currentIndex); // Log del índice actual
+
+        // Si currentIndex es null o undefined, lo seteamos a 0
+        if (currentIndex == null) {
+            currentIndex = 0;
+        }
+
+        // Bucle para verificar los ítems a partir del índice actual
+        for (let i = currentIndex; i < $items.length; i++) {
+            const $item = $($items[i]);
+
+            // Verificamos si el ítem existe en el DOM antes de intentar acceder a su propiedad
+            if ($item.length === 0) {
+                continue; // Si el ítem no existe, saltamos al siguiente
+            }
+
+            const itemRect = $item[0].getBoundingClientRect();
+            const contenedor = $('#d-js-preheader-btn-group')[0];  // Usamos contenedor
+            const contenedorRect = contenedor.getBoundingClientRect();
+
+            console.log(`Coordenadas del ítem ${i}:`, itemRect);
+            console.log(`Coordenadas del contenedor:`, contenedorRect);
+
+            // Verificamos si el ítem está completamente visible
+            if (direction === 'right') {
+                // Si estamos moviendo a la derecha, el ítem debe estar completamente dentro del contenedor
+                if (itemRect.left >= contenedorRect.left && itemRect.right <= contenedorRect.right) {
+                    console.log(`Ítem ${i} completamente visible`);
+                } else {
+                    console.log(`Ítem parcialmente visible: Índice ${i}`);
+                    return i; // Devuelve el índice del primer ítem parcialmente visible
+                }
+            } else {
+                // Si estamos moviendo a la izquierda, el ítem debe estar completamente dentro del contenedor
+                if (itemRect.right <= contenedorRect.right && itemRect.left >= contenedorRect.left) {
+                    console.log(`Ítem ${i} completamente visible`);
+                } else {
+                    console.log(`Ítem parcialmente visible: Índice ${i}`);
+                    return i; // Devuelve el índice del primer ítem parcialmente visible
+                }
+            }
+        }
+
+        return currentIndex; // Si todos están completamente visibles, regresa el índice actual
+    }
+
+       
+       // Paso 2: Desplazar el carrusel a la derecha
+    
+       let isFirstMoveRight = true; // Flag para saber si es el primer movimiento a la derecha
+
+
+        function moveCarouselRight() {
+            const contenedor = $('#d-js-preheader-btn-group');  // Usamos contenedor
+            let nextIndex = 0;  // Empezamos siempre desde el primer ítem
+
+            // Paso 1: Revisamos si es el primer movimiento hacia la derecha
+            if (isFirstMoveRight) {
+                console.log("reiniciando parcialidad")
+                let isPartialMoved = false; // Indicador de si se ha movido un ítem parcialmente
+
+                // Buscamos si hay algún ítem parcialmente visible
+                for (let i = 0; i < $items.length; i++) {
+                    console.log(i)
+                    let $item = $($items[i]);
+                    const itemRect = $item[0].getBoundingClientRect();
+                    const containerRect = contenedor[0].getBoundingClientRect();  // Accede al DOM real con [0]
+                
+                    // Log para ver los valores de itemRect y containerRect
+                    console.log(`Ítem en el índice ${i}`);
+                    console.log(`itemRect.left: ${itemRect.left}`);
+                    console.log(`itemRect.right: ${itemRect.right}`);
+                    console.log(`containerRect.left: ${containerRect.left}`);
+                    console.log(`containerRect.right: ${containerRect.right}`);
+                
+                    // Verificamos si el ítem está parcialmente visible (es decir, solo una parte de él está visible)
+                    if (itemRect.left < containerRect.right && itemRect.right > containerRect.right) {
+                        console.log(`Ítem parcialmente visible encontrado en el índice: ${i}`);
+                
+                        // Corregimos el cálculo del desplazamiento
+                        let shiftAmount = itemRect.right - containerRect.right;  // Desplazamiento desde el borde derecho del ítem hasta el contenedor
+                        console.log(`Desplazamiento necesario para el ítem parcialmente visible a la derecha: ${shiftAmount}`);
+                
+                        let currentScroll = contenedor.scrollLeft();
+                        let newScroll = currentScroll + shiftAmount;
+                        let maxScroll = contenedor[0].scrollWidth - contenedor.outerWidth();
+                        newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+                
+                        console.log(`Desplazamiento calculado al right: ${shiftAmount}`);
+                        contenedor[0].classList.add('animate-scroll-right');
+                        contenedor.stop(true, true).scrollLeft(newScroll);
+                
+                        // Eliminar la clase después de un tiempo para que pueda aplicarse nuevamente en el siguiente movimiento
+                        setTimeout(() => {
+                            contenedor[0].classList.remove('animate-scroll-right');
+                        }, 300);  // Duración de la animación (500ms en este caso)
+                
+                        isPartialMoved = true; // Marcamos que se movió un ítem parcialmente
+                        index = i;  // Actualizamos el índice con el índice del ítem parcialmente visible
+                        //break;  // Salimos del ciclo una vez que encontramos el ítem parcialmente visible
+                    } else {
+                        console.log(`Ítem en el índice ${i} no es parcialmente visible.`);
+                    }
+                }
+                
+
+
+                // Paso 2: Si no se ha movido un ítem parcialmente visible, movemos el carrusel al siguiente ítem completo
+                if (!isPartialMoved) {
+                    let containerWidth = contenedor.outerWidth() - 10; // Restamos 7 píxeles al ancho del contenedor
+
+                    // Buscar el primer ítem completamente fuera de la vista a la derecha del contenedor
+                    let firstHiddenIndex = -1;
+                    for (let i = 0; i < $items.length; i++) {
+                        const $item = $($items[i]);
+                        const itemRect = $item[0].getBoundingClientRect();
+                        const carouselRect = contenedor[0].getBoundingClientRect();
+
+                        // Si el ítem está completamente fuera de la vista a la derecha
+                        if (itemRect.left >= carouselRect.right) {
+                            firstHiddenIndex = i;
+                            break;
+                        }
+                    }
+
+                    if (firstHiddenIndex !== -1) {
+                        const itemToMoveIndex = firstHiddenIndex; // Ajustamos el índice para mover el carrusel al ítem anterior
+                        const $itemToMove = $($items[itemToMoveIndex]);
+                        const itemToMoveWidth = $itemToMove.outerWidth(); // Obtener el ancho del ítem a mover
+                        
+
+                        let currentScroll = contenedor.scrollLeft();
+                        let newScroll = currentScroll + itemToMoveWidth;
+                        let maxScroll = contenedor[0].scrollWidth - containerWidth;
+                        newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+
+                       
+
+                        contenedor[0].classList.add('animate-scroll-right');
+                        contenedor.stop(true, true).scrollLeft(newScroll);
+                
+                        // Eliminar la clase después de un tiempo para que pueda aplicarse nuevamente en el siguiente movimiento
+                        setTimeout(() => {
+                            contenedor[0].classList.remove('animate-scroll-right');
+                        }, 300);  // Duración de la animación (500ms en este caso)
+
+                        index = itemToMoveIndex + 1; // Actualizamos el índice
+                    }
+                }
+
+                // Después del primer movimiento, desactivamos la flag de primer movimiento
+                isFirstMoveRight = false;
+
+            } else {
+                console.log("click consecutivo")
+                let containerWidth = contenedor.outerWidth() - 7; // Restamos 7 píxeles al ancho del contenedor
+
+                    // Buscar el primer ítem completamente fuera de la vista a la derecha del contenedor
+                    let firstHiddenIndex = -1;
+                    for (let i = 0; i < $items.length; i++) {
+                        const $item = $($items[i]);
+                        const itemRect = $item[0].getBoundingClientRect();
+                        const carouselRect = contenedor[0].getBoundingClientRect();
+
+                        // Si el ítem está completamente fuera de la vista a la derecha
+                        if (itemRect.left >= carouselRect.right) {
+                            firstHiddenIndex = i;
+                            console.log(`primer indice oculto ${i}`)
+                            break;
+                        }
+                    }
+
+                    if (firstHiddenIndex !== -1) {
+                        const itemToMoveIndex = firstHiddenIndex;
+                        const $itemToMove = $($items[itemToMoveIndex]);
+                  
+            
+                        // Calculamos el ancho correcto del ítem seleccionado
+                        const itemToMoveWidth = $itemToMove.outerWidth();  // Obtener el ancho del ítem a mover
+            
+                        console.log("Ítem a mover: ", $itemToMove[0]); // Muestra el elemento que se está moviendo
+                        console.log("Ítem a mover  ultimo ultimo (Índice): ", itemToMoveIndex); // Muestra el índice del ítem
+                      
+                        let currentScroll = contenedor.scrollLeft();
+                        let newScroll = currentScroll + itemToMoveWidth;
+                        let maxScroll = contenedor[0].scrollWidth - containerWidth;
+                        newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+
+                        if (itemToMoveIndex === $items.length - 1) {
+                            console.log("Último ítem alcanzado, moviendo al maxScroll");
+                            newScroll = maxScroll;  // Establecemos el scroll directamente al maxScroll
+                        }
+        
+
+
+
+                        contenedor[0].classList.add('animate-scroll-right');
+                        contenedor.stop(true, true).scrollLeft(newScroll);
+                
+                        // Eliminar la clase después de un tiempo para que pueda aplicarse nuevamente en el siguiente movimiento
+                        setTimeout(() => {
+                            contenedor[0].classList.remove('animate-scroll-right');
+                        }, 300);  // Duración de la animación (500ms en este caso)
+
+                        index = itemToMoveIndex + 1; // Actualizamos el índice
+
+                     
+                    }
+            }
+
+            // Comprobamos si estamos en el último desplazamiento
+            const maxScroll = contenedor[0].scrollWidth - contenedor.outerWidth();
+            let currentScroll = contenedor.scrollLeft();
+            console.log("currentscroll por martha:", currentScroll);
+            console.log("maxcroll por martha:", maxScroll);
+            
+            if (currentScroll >= maxScroll - 1) {
+                // Desplazar directamente al final del carrusel si la diferencia es 1 o menos
+                console.log("Moviendo carrusel al máximo");
+                contenedor.stop(true, true).scrollLeft(maxScroll);
+            }
+
+            console.log("Índice después del clic:", index); // Log del índice después del clic
+
+            // Después de mover el carrusel, actualizamos el estado de los ítems visibles
+            updateItemVisibility();
+        }
+
+       
+       function moveCarouselLeft() {
+           const contenedor = $('#d-js-preheader-btn-group');  // Usamos contenedor
+       
+           // Cuando se mueve hacia la izquierda, restablecemos el flag de primer movimiento a la derecha
+           isFirstMoveRight = true; // Esto hace que el siguiente movimiento hacia la derecha sea tratado como el primer movimiento
+       
+           let prevIndex = lastItem !== null ? lastItem : index;  // Comienza desde lastItem
+           console.log("Índice de inicio para retroceder:", prevIndex);
+       
+           let isPartial = false; // Indicador para saber si encontramos un ítem parcial
+           let isPartialMoved = false;  // Indicador de si se ha movido un ítem parcial
+       
+           // Iteramos hacia atrás para encontrar el primer ítem parcial visible
+           for (let i = prevIndex; i >= 0; i--) {
+               let isPartial = checkIfItemIsPartialII(i, 'left');  // Verificar si el ítem es parcial
+               console.log("Ítem parcialmente visible en retroceso:", isPartial); // Log si el ítem es parcial o no
+       
+               if (isPartial) {
+                   // Si encontramos un ítem parcialmente visible, movemos el carrusel para hacerlo visible completamente
+                   let $item = $($items[i]);
+                   let itemRect = $item[0].getBoundingClientRect();  // Obtener el rectángulo del ítem
+                   let containerRect = contenedor[0].getBoundingClientRect();  // Obtener el rectángulo del contenedor
+       
+                   // Calcular el desplazamiento necesario para que el ítem sea completamente visible
+                   let shiftAmount = -(itemRect.left - containerRect.left);
+                   console.log(`Desplazamiento necesario para el ítem ${i}: ${shiftAmount} píxeles a la izquierda`);
+       
+                   let currentScroll = contenedor.scrollLeft();
+                   let newScroll = currentScroll - shiftAmount; // Movemos hacia la izquierda
+                   let containerWidth = contenedor.outerWidth() - 7; // Restamos 7 píxeles al ancho del contenedor
+                   let maxScroll = contenedor[0].scrollWidth - containerWidth;
+                   newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+       
+                   console.log(`Desplazamiento calculado al left: ${shiftAmount}`);
+          
+
+
+                contenedor[0].classList.add('animate-scroll-left');
+                contenedor.stop(true, true).scrollLeft(newScroll);
+        
+                // Eliminar la clase después de un tiempo para que pueda aplicarse nuevamente en el siguiente movimiento
+                setTimeout(() => {
+                    contenedor[0].classList.remove('animate-scroll-left');
+                }, 300);  // Duración de la animación (500ms en este caso)
+
+
+
+                   isPartialMoved = true;  // Marca que se movió un ítem parcialmente visible
+                   break;  // Salir del bucle una vez que se ha movido un ítem parcial
+               }
+           }
+       
+           // Solo si NO se ha movido un ítem parcial, proceder con los ítems completos
+           if (!isPartialMoved) {
+               // Buscar el primer ítem completamente visible a la izquierda
+               let firstHiddenIndex = -1;
+               for (let i = prevIndex - 1; i >= 0; i--) {
+                   const $item = $($items[i]);
+                   const itemRect = $item[0].getBoundingClientRect();
+                   const carouselRect = contenedor[0].getBoundingClientRect();
+       
+                   // Si el ítem está completamente fuera de la vista a la izquierda
+                   if (itemRect.right <= carouselRect.left) {
+                       firstHiddenIndex = i;
+                       break;
+                   }
+               }
+       
+               if (firstHiddenIndex !== -1) {
+                   // Mover el carrusel por el siguiente ítem completo
+                   const $itemToMove = $($items[firstHiddenIndex]);
+                   const itemToMoveWidth = $itemToMove.outerWidth();  // Obtener el ancho del ítem a mover
+       
+                   let currentScroll = contenedor.scrollLeft();
+                   let newScroll = currentScroll - itemToMoveWidth;  // Mover hacia la izquierda
+                   let containerWidth = contenedor.outerWidth() - 7;  // Restamos 7 píxeles al ancho del contenedor
+                   let maxScroll = contenedor[0].scrollWidth - containerWidth;
+                   newScroll = Math.max(0, Math.min(newScroll, maxScroll));
+       
+                   console.log(`Desplazamiento calculado left completo: ${itemToMoveWidth}`);
+                   
+                contenedor[0].classList.add('animate-scroll-left');
+                contenedor.stop(true, true).scrollLeft(newScroll);
+        
+                // Eliminar la clase después de un tiempo para que pueda aplicarse nuevamente en el siguiente movimiento
+                setTimeout(() => {
+                    contenedor[0].classList.remove('animate-scroll-left');
+                }, 300);  // Duración de la animación (500ms en este caso)
+               }
+       
+               isPartialMoved = false;  // No se movió un ítem parcial
+               index--;
+               isLastItem = index
+           }
+       
+           // Actualizar el estado final del índice después del movimiento
+           lastItem = prevIndex;
+           console.log("Índice después del clic (retrocediendo):", lastItem);
+       
+           // Después de mover el carrusel, actualizamos el índice solo si el ítem fue completamente visible
+           if (!isPartialMoved) {
+               index = prevIndex;  // Actualizamos el índice solo si ya no hay ítems parciales
+           }
+       
+           // Después de mover el carrusel, actualizamos el estado de los ítems visibles
+           updateItemVisibility();
+       }
+           
+       // Paso 4: Verificar si un ítem está parcialmente visible
+       function calculatePartialShift(itemIndex, direction = 'right') {
+        const $item = $($items[itemIndex]);
+    
+        // Verificamos si el ítem existe en el DOM antes de intentar acceder a su propiedad
+        if ($item.length === 0) {
+            return 0; // Si el ítem no existe, no hay desplazamiento
+        }
+    
+        // Obtener las coordenadas del ítem
+        const itemRect = $item[0].getBoundingClientRect();
+        console.log('Coordenadas del ítem:', itemRect);
+    
+        // Obtener las coordenadas del contenedor
+        const contenedor = $('#d-js-preheader-btn-group')[0];  // Usamos contenedor
+        console.log('Coordenadas del contenedor:', contenedor.getBoundingClientRect());
+    
+        // Obtener el ancho del contenedor y restar 7 píxeles
+        const containerWidth = contenedor.getBoundingClientRect().width - 7;
+        console.log('Ancho del contenedor ajustado:', containerWidth);
+    
+        // Variable para el espacio ocupado
+        let spaceOccupied = 0;
+    
+        if (direction === 'right') {
+            // Si nos movemos hacia la derecha, sumar el espacio ocupado por los ítems anteriores
+            for (let i = 0; i < itemIndex; i++) {
+                const $prevItem = $($items[i]);
+                if ($prevItem.length > 0) {
+                    spaceOccupied += $prevItem.outerWidth(); // Sumar el ancho de cada ítem visible
+                }
+            }
+        } else {
+            // Si nos movemos hacia la izquierda, sumar el espacio ocupado por los ítems posteriores
+            for (let i = itemIndex + 1; i < $items.length; i++) {
+                const $nextItem = $($items[i]);
+                if ($nextItem.length > 0) {
+                    spaceOccupied += $nextItem.outerWidth(); // Sumar el ancho de cada ítem visible
+                }
+            }
+        }
+    
+        // Calcular cuánto espacio queda disponible en el contenedor
+        const remainingSpace = containerWidth - spaceOccupied;
+        console.log('Espacio restante en el contenedor:', remainingSpace);
+    
+        // Calcular el desplazamiento necesario para que el ítem sea completamente visible
+        const shiftAmount = itemRect.width - remainingSpace;
+        console.log("Desplazamiento necesario para visibilidad completa (pixeles):", shiftAmount);
+    
+        // Devolver el valor del desplazamiento, si es negativo (es decir, ya está completamente visible), devolvemos 0
+        return shiftAmount > 0 ? shiftAmount : 0;
+    }
+              
+       // Función para verificar si un ítem está parcialmente visible
+       function checkIfItemIsPartial(itemIndex, direction = 'right') {
+           const $item = $($items[itemIndex]);
+       
+           // Verificamos si el ítem existe en el DOM antes de intentar acceder a su propiedad
+           if ($item.length === 0) {
+               return false; // Si el ítem no existe, no está parcialmente visible
+           }
+       
+           const itemRect = $item[0].getBoundingClientRect();
+           const contenedor = $('#d-js-preheader-btn-group')[0];  // Usamos contenedor
+       
+           // Si estamos moviendo a la derecha, solo verificamos los ítems a la derecha
+           if (direction === 'right') {
+               return itemRect.left < contenedor.getBoundingClientRect().right && itemRect.right > contenedor.getBoundingClientRect().right;
+           }
+           // Si estamos moviendo a la izquierda, verificamos si el ítem está parcialmente visible a la izquierda
+           else {
+               return itemRect.left < contenedor.getBoundingClientRect().left && itemRect.right > contenedor.getBoundingClientRect().left;
+           }
+       }
+
+       function checkIfItemIsPartialII(index, direction = 'left') {
+        const $item = $($items[index]);
+    
+        // Verificamos si el ítem existe en el DOM antes de intentar acceder a su propiedad
+        if ($item.length === 0) {
+            return false; // Si el ítem no existe, no está parcialmente visible
+        }
+    
+        const itemRect = $item[0].getBoundingClientRect();
+        const contenedor = $('#d-js-preheader-btn-group')[0];  // Usamos contenedor
+    
+        // Solo verificamos los ítems cuando se mueve hacia la izquierda
+    if (direction === 'left') {
+        // Revisamos si el ítem está parcialmente visible hacia la izquierda
+        return itemRect.right > contenedor.getBoundingClientRect().left && itemRect.left < contenedor.getBoundingClientRect().left;
+    }
+        // Si la dirección no es 'left', simplemente devolvemos false (no revisamos hacia adelante)
+        return false;
+    }
+             
+       // Función que actualiza la visibilidad de los ítems
+       function updateItemVisibility() {
+           const contenedor = $('#d-js-preheader-btn-group'); // Contenedor del carrusel
+       
+           // Aseguramos que cada ítem esté correctamente marcado como visible o no visible
+           $items.each(function (index, item) {
+               const $item = $(item);
+               const itemRect = item.getBoundingClientRect();
+               const contenedorRect = contenedor[0].getBoundingClientRect();
+       
+               if (itemRect.left >= contenedorRect.left && itemRect.right <= contenedorRect.right) {
+                   console.log(`Ítem ${index} completamente visible`);
+               } else if (itemRect.left < contenedorRect.right && itemRect.right > contenedorRect.left) {
+                   console.log(`Ítem ${index} parcialmente visible`);
+               } else {
+                   console.log(`Ítem ${index} no visible`);
+               }
+           });
+       }
+          
+      /* 
+       // Función para actualizar el estado de los ítems visibles
+       function updateItemVisibility() {
+           let allItemsVisible = true; // Suponemos que todos los ítems están visibles
+           let allItemsInvisible = true; // Suponemos que todos los ítems están invisibles
+       
+           // Recorremos todos los ítems y verificamos su visibilidad
+           for (let i = 0; i < $items.length; i++) {
+               const $item = $($items[i]);
+               const itemRect = $item[0].getBoundingClientRect();
+               const carouselRect = $('#d-js-preheader-btn-group')[0].getBoundingClientRect();
+       
+               if (itemRect.left >= carouselRect.left && itemRect.right <= carouselRect.right) {
+                   // Si el ítem está completamente visible
+                   console.log(`Ítem ${i} completamente visible`);
+                   allItemsInvisible = false;
+               } else if (itemRect.left < carouselRect.right && itemRect.right > carouselRect.left) {
+                   // Si el ítem está parcialmente visible
+                   console.log(`Ítem ${i} parcialmente visible`);
+                   allItemsVisible = false;
+               } else {
+                   // Si el ítem está completamente fuera de la vista (invisible)
+                   console.log(`Ítem ${i} completamente invisible`);
+               }
+           }
+       
+           // Si todos los ítems están visibles, no necesitamos hacer nada más
+           if (allItemsVisible) {
+               console.log("Todos los ítems ahora son completamente visibles.");
+           } else if (allItemsInvisible) {
+               console.log("Todos los ítems están completamente invisibles.");
+           } else {
+               console.log("Aún hay ítems parcialmente visibles.");
+           }
+       }
+   */
+
+    function updateTotalWidth() {
+        let totalWidth = 0;
+        const $container = $('.d-c-preheader-btn-group_container');
+    
+        if ($container.length > 0) {
+            const $leftControl = $('.d-o-controller__icon-preheader-left');
+            const $rightControl = $('.d-o-controller__icon-preheader-right');
+            const isActive = $leftControl.css('display') === 'block' ||
+                $leftControl.css('display') === 'flex' ||
+                $rightControl.css('display') === 'block' ||
+                $rightControl.css('display') === 'flex';
+    
+            if (isActive) {
+                // Calcular el ancho total de los elementos del carrusel
+                $('.d-c-preheader-item').each(function () { 
+                    // Verifica que el elemento no tenga la clase 'item-side'
+                    if (!$(this).hasClass('item-side')) {
+                        totalWidth += $(this).outerWidth(true);
+                    }
+                });
+                $container.css('--after-width', `${totalWidth}px`);
+                //console.log("linea con carrusel");
+            } else {
+                // Establecer el ancho en 100% cuando el carrusel no esté activo
+                $container.css('--after-width', `100%`);
+                //console.log("linea sin carrusel");
+            }
+        }
+        return totalWidth;
+    }
+
+        $(document).ready(function() {
+            initialize();
+        });
+
+
+        function initialize() {
+            totalWidth = updateTotalWidth(); 
+        }
+        initialize();
+      
+
+        $(window).on('resize', function() {
+            updateTotalWidth(); 
+            initialize();
+        });
+       
+      
+
+        $('#d-js-preheader-btn-group .item').each(function(index) {
+            // Verificar que el padre del elemento no tenga la clase 'item-side'
+            if (!$(this).closest('.item-side').length) {
+                $(this).attr('data-index', index + 1);
+                $(`#d-js-preheader-btn-group .d-c-preheader-red-line`).eq(index).attr('data-index', index + 1);
+            }
+        });
+
+        let lastTabIndex = null;
+
+        $(".d-c-preheader-item").find('.item').on('click', function() {
+            const $currentTab = $(this);
+            const currentIndex = $currentTab.data('index');
+            const $currentLine = $(".d-c-preheader-line");
+    
+            if (lastTabIndex === null) {
+                lastTabIndex = currentIndex;
+                return;
+            }
+            const direction = currentIndex > lastTabIndex ? 'right' : 'left';    
+            if (direction === 'right') {
+                $currentLine.addClass('animate-right');
+            } else {
+                $currentLine.addClass('animate-left');
+            }
+            lastTabIndex = currentIndex;
+            setTimeout(() => {
+                $currentLine.removeClass('animate-right animate-left');
+            }, 600);
+        });
+
+        $(".d-c-preheader-item").find('.d-t-dropdown__btn').on('click', function() {
+            const $currentTab = $(this);
+            const $parent = $currentTab.closest('[data-index]');
+            const currentIndex = $parent.data('index'); // Obtiene el índice del elemento padre
+            const $currentLine = $(".d-c-preheader-line");
+
+    
+            if (lastTabIndex === null) {
+                lastTabIndex = currentIndex;
+                return;
+            }
+            const direction = currentIndex > lastTabIndex ? 'right' : 'left';    
+            if (direction === 'right') {
+                $currentLine.addClass('animate-right');
+            } else {
+                $currentLine.addClass('animate-left');
+            }
+            lastTabIndex = currentIndex;
+            setTimeout(() => {
+                $currentLine.removeClass('animate-right animate-left');
+            }, 600);
+        });
+
+   
+    
+        function updateButtonStates() {
+            if ($container.length === 0) {
+                return; 
+            }
+    
+            const currentScroll = $container.scrollLeft();
+            const maxScroll = Math.floor($container[0].scrollWidth - $container.outerWidth());
+    
+            if (currentScroll <= 0) {
+                $scrollLeft.addClass('disabled').removeClass('active');
+            } else {
+                $scrollLeft.removeClass('disabled').addClass('active');
+            }
+    
+            if (currentScroll >= maxScroll) {
+                $scrollRight.addClass('disabled').removeClass('active');
+            } else {
+                $scrollRight.removeClass('disabled').addClass('active');
+            }
+        }
+
+let totalWidth2 = 0;
+$('.d-c-preheader-item').each(function() {
+    totalWidth2 += $(this).outerWidth(true);
+});
+
+
+if ($container.length > 0) {
+    const containerOuterWidth = $container.outerWidth();
+
+} else {
+
+}
+
+
+
+    
+        //determinar la visibilidad de los items, si estan parcialmente cubiertos
+        function updateItemVisibility() {
+            if ($container.length === 0 || $scrollLeft.length === 0 || $scrollRight.length === 0) return;
+            const scrollLeftRect = $scrollLeft[0].getBoundingClientRect();
+            const scrollRightRect = $scrollRight[0].getBoundingClientRect();
+        
+            $container.find('.d-c-preheader-item').each(function() {
+                const $item = $(this);
+                const itemRect = $item[0].getBoundingClientRect();
+                const intersectionLeft = Math.max(0, Math.min(itemRect.right, scrollLeftRect.right) - Math.max(itemRect.left, scrollLeftRect.left));
+                const intersectionRight = Math.max(0, Math.min(itemRect.right, scrollRightRect.right) - Math.max(itemRect.left, scrollRightRect.left));
+        
+                const itemArea = (itemRect.right - itemRect.left) * (itemRect.bottom - itemRect.top);
+                const intersectionAreaLeft = (intersectionLeft > 0) ? intersectionLeft * Math.min(itemRect.bottom - itemRect.top, scrollLeftRect.bottom - scrollLeftRect.top) : 0;
+                const intersectionAreaRight = (intersectionRight > 0) ? intersectionRight * Math.min(itemRect.bottom - itemRect.top, scrollRightRect.bottom - scrollRightRect.top) : 0;
+                const coverageThreshold = 0.4; 
+
+                const isPartiallyCoveredByLeft = (intersectionAreaLeft / itemArea) >= coverageThreshold;
+                const isPartiallyCoveredByRight = (intersectionAreaRight / itemArea) >= coverageThreshold;
+        
+                if (isPartiallyCoveredByLeft || isPartiallyCoveredByRight) {
+                    $item.addClass('disabled');
+                } else {
+                    $item.removeClass('disabled');
+                }
+            });
+        }
+    
+        // Inicializa el estado de los botones y la visibilidad de los ítems
+        updateButtonStates();
+        updateItemVisibility();
+    
+        // Eventos para los botones de desplazamiento
+        $scrollRight.click(function() {
+            //scrollToDirection('right');
+            moveCarouselRight();
+        });
+    
+        $scrollLeft.click(function() {
+            //scrollToDirection('left');
+            moveCarouselLeft();
+        });
+    
+        // Actualiza el estado de los botones y la visibilidad de los ítems en el desplazamiento del carrusel
+        $container.on('scroll', function() {
+            updateButtonStates();
+            updateItemVisibility();
+        });
+  
+        $('.d-t-dropdown__btn').on('click', function(event) {
+            event.preventDefault();
+            var $container = $(this).siblings('.d-t-dropdown__container');
+            if ($container.hasClass('active')) {
+                $container.removeClass('active');
+            } else {
+                $('.d-t-dropdown__container').removeClass('active');
+                $container.addClass('active');
+            }
+        });
+
+        //otras funciones
+        $('.d-c-preheader').find('.item').each(function() {
+            if ($(this).find('.d-t-dropdown__btn').length === 0) {
+              $(this).addClass('no-dropdown-btn');
+            } else {
+              $(this).addClass('has-dropdown-btn');
+            }
+          });
+
+
+          $('.d-c-preheader').find('.d-c-preheader-item').each(function() {
+            if ($(this).find('.d-t-dropdown__btn').length === 0) {
+              $(this).addClass('no-dropdown-btn-preheader-item');
+            } else {
+              $(this).addClass('has-dropdown-btn-preheader-item');
+            }
+          });
+
+          //por defecto en mobile o tablet todas estan sombreadas con linea gray
+          function adjustWidths() {
+            var owlItemWidth = $('.owl-item').first().outerWidth();
+            
+            if (owlItemWidth) {
+                $('.d-c-preheader-item').each(function() {
+                    $(this).css('width', owlItemWidth);
+                });
+                $('.item').each(function() {
+                    $(this).css('width', owlItemWidth);
+                });
+            } else {
+                setTimeout(adjustWidths, 100);
+            }
+        }
+        
+        if (resolutionCurrent < 1265) {
+            $('.d-c-preheader-line').addClass('d-c-preheader-gray-line');
+            adjustWidths();
+        }
+
+         
+//funcion para alternar press entre las sections en mobile y tablet
+
+function dropdownSelect() {
+    
+    if (!exceedsMaximumResolution(1264)) {
+        $('.d-c-preheader-item .d-c-preheader-line').removeClass('d-c-preheader-red-line').addClass('d-c-preheader-gray-line');
+        $('.d-c-preheader-item').addClass("d-c-preheader-item-normal");        
+        $(this).find('.d-c-preheader-line').removeClass('d-c-preheader-gray-line').addClass('d-c-preheader-red-line');
+        $(this).addClass("d-c-preheader-item-bold");
+    }
+}
+
+    $('.has-dropdown-btn-preheader-item').click(function(e) {
+        if (!$('body').hasClass('has-edit-mode-menu')){
+            dropdownSelect.call(this);
+
+        }
+           
+            
+    });
+  
+ 
+
+        //asignando ids dinámicos al carrusel
+        function asignarIDcarruselPreheader() {
+        $(".d-c-preheader").each(function (index) {
+          var uniqueID = 'd-c-preheader-' + (index + 1);
+              $(this).attr('id', uniqueID);
+        });
+      }     
+      asignarIDcarruselPreheader();
+
+
+
+
+        var previousHeight = null;
+        function minHeightCarruselDesktop() {
+            if (!window.inspectorResize) {
+                $(".d-c-preheader").each(function () {
+                    var carouselContainer = $(this).find(".d-c-preheader-text");
+                    var heightCarousel = carouselContainer.css('font-size');                   
+                    var fontSizeValue = parseFloat(heightCarousel);
+  
+                    
+                    // Detectar cambios en la altura
+                    if (previousHeight === null || heightCarousel !== previousHeight) {                                               
+                        if (fontSizeValue > 20) {
+                            carouselContainer.closest(".d-c-preheader").css("height", "58px");
+                            carouselContainer.closest(".item").css("white-space", "normal");
+                            carouselContainer.closest(".item").css("height", "");
+                            $('.d-t-dropdown__content').css("overflow-y", "scroll");
+                            $('.d-t-dropdown__content').css("max-height", "500px");
+                            $(".slider").css("touch-action", "auto");
+                            $('.d-o-controller__icon-preheader-right').css("display", "none");
+                            $('.d-o-controller__icon-preheader-left').css("display", "none");
+                            $scrollRight.removeClass('disabled').addClass('active');
+                            $scrollLeft.removeClass('disabled').addClass('active');
+
+                            $('.d-c-preheader__accessibility').css("min-width", "500px");
+                            $(this).css("overflow-x", "auto");
+                            $(this).find(".d-t-dropdown__container-box").find("span").css("line-height", "1");
+                            $(this).find(".d-t-dropdown__container-box").find("a").css("line-height", "1");
+                            $(this).find(".d-t-dropdown__container-box").find("a").css("line-height", "1");
+                            
+                            if ($(this).hasClass('d-t-preheader--new')){
+                                $(this).find(".d-c-preheader-btn-group_container").css("width", "auto");
+                                $(this).find(".d-c-preheader__accessibility").css("gap", "10px");
+                                //$(this).find(".d-js-preheader-btn-group").css("height", "48px");
+                                $(this).find(".d-c-preheader-btn-group").css("height", "58px");
+                               
+
+                            }
+                            
+
+                            
+                            checkOverflow();
+                        } else {         
+                            //applyItemWidths();                  
+                            carouselContainer.closest(".d-c-preheader").css("height", "40px");
+                            carouselContainer.closest(".container").css("height", "40px");                        
+                            carouselContainer.closest(".item").css("white-space", "nowrap");
+                            $('.d-t-dropdown__content').css("overflow-y", "auto");
+                            $('.d-t-dropdown__content').css("max-height", "2000px");
+                            
+
+                            $('.d-o-controller__icon-preheader-right').css("display", "none");
+                            $('.d-o-controller__icon-preheader-left').css("display", "none");
+                            $scrollRight.addClass('disabled').removeClass('active');
+                            $scrollLeft.addClass('disabled').removeClass('active');
+                            $(".slider").css("touch-action", "none");
+                            $('.d-t-dropdown__content').removeClass("hiddeTabPreheader");
+                            $('.d-t-dropdown__content').css('height', 'var(--menuPreheader-height)');
+                            checkOverflow();
+                            $(this).css("overflow-x", "unset");
+                            if ($(this).hasClass('d-t-preheader--new')){
+                                $(this).find(".d-c-preheader-btn-group_container").css("width", "100vw");
+                                $(this).find(".d-c-preheader__accessibility").css("gap", "23px");
+                                //$(this).find(".d-js-preheader-btn-group").css("height", "40px");
+                                
+
+                            }
+                        }
+                        
+                        previousHeight = heightCarousel; // Actualiza la altura previa
+                    }
+                });
+            }
+        }
+
+        function minHeightCarruselTablet() {
+            if (!window.inspectorResize) {
+                $(".d-c-preheader").each(function () {
+                    var carouselContainer = $(this).find(".d-c-preheader-text");
+                    var heightCarousel = carouselContainer.css('font-size');
+                    
+                    var fontSizeValue = parseFloat(heightCarousel);
+                    
+                    // Detectar cambios en la altura
+                    if (previousHeight === null || heightCarousel !== previousHeight) {
+                       
+                        if (fontSizeValue > 16) {                          
+                            $(".slider").css("touch-action","pan-x"); //activamos scroll con arrastre
+                            
+                        } else {
+                          
+                            carouselContainer.closest(".d-c-preheader").css("height", "40px");
+                            carouselContainer.closest(".container").css("height", "40px");
+                            carouselContainer.closest(".owl-item").css("white-space", "nowrap");
+                            $(".slider").css("touch-action","none");//desactivamos scroll con arrastre
+                        }
+                        
+                        previousHeight = heightCarousel; // Actualiza la altura previa
+                    }
+                });
+            }
+        }
+
+
+        function minHeightCarruselMobile() {
+            if (!window.inspectorResize) {
+                $(".d-c-preheader").each(function () {
+                    var carouselContainer = $(this).find(".d-c-preheader-text");
+                    var heightCarousel = carouselContainer.css('font-size');
+                    
+                    var fontSizeValue = parseFloat(heightCarousel);
+                    
+                    // Detectar cambios en la altura
+                    if (previousHeight === null || heightCarousel !== previousHeight) {
+                   
+                        
+                        if (fontSizeValue > 14) {                       
+                            $(".slider").css("touch-action","pan-x"); //activamos scroll con arrastre
+                            
+                        } else {                         
+                            carouselContainer.closest(".d-c-preheader").css("height", "40px");
+                            carouselContainer.closest(".container").css("height", "40px");
+                            carouselContainer.closest(".owl-item").css("white-space", "nowrap");
+                        }
+                        
+                        previousHeight = heightCarousel; // Actualiza la altura previa
+                    }
+                });
+            }
+        }
+
+
+
+        
+        if (window.resolutionCurrent < 768) {           
+            setInterval(minHeightCarruselMobile, 3000);
+        } else if (window.resolutionCurrent > 767 && window.resolutionCurrent < 1280) {
+            setInterval(minHeightCarruselTablet, 3000);
+        } else {
+            setInterval(minHeightCarruselDesktop, 3000);
+        }
+
+  
+
+        function manejarCambiosDeTamanio() {
+            resizeComponent(function() {
+                if (window.innerWidth <= 1280 && window.innerWidth >= 768) {
+                    minHeightCarruselTablet();                  
+                } else if  (window.innerWidth < 768){
+                    minHeightCarruselMobile();                   
+                }
+                else {
+                    minHeightCarruselDesktop();
+                   
+                }
+            });
+            
+        }
+
+        manejarCambiosDeTamanio();
+
+
+        //realizamos funcion para mostrar u ocultar controladores dependiendo si se activa el carrusel
+        function checkOverflow() {
+            let containerWidth = $container.outerWidth();
+            let totalWidth = 0;
+        
+            $('.d-c-preheader-item').each(function() {
+                totalWidth += $(this).outerWidth(true); 
+            });
+        
+            // Mostrar u ocultar el controlador derecho según el ancho total
+            if (totalWidth > containerWidth) {
+                $scrollRight.css("display", "block");
+            } else {
+                $scrollRight.css("display", "none");
+            }
+        
+            // Actualizar el estado de los botones
+            updateButtonStates();
+        }
+        
+        // Inicializar y manejar el redimensionamiento
+        checkOverflow();
+        
+        $(window).resize(function() {
+            checkOverflow();
+        });
+
+        //simulamos el click en la primera tab en mobile
+    function simulateClickOnFirstItem() {
+        var $preheaderGroup = $('#d-js-preheader-btn-group');
+        
+        if ($preheaderGroup.length === 0) {
+          
+            return;
+        }
+    
+        // Encuentra el primer elemento .d-c-preheader-item dentro de $preheaderGroup
+        var $firstItem = $preheaderGroup.find('.d-c-preheader-item').first();
+        if ($firstItem.length === 0) {
+
+            return;
+        }
+    
+        // Encuentra el primer enlace dentro de $firstItem
+        var $btnTab = $firstItem.find('.item').first();
+        if ($btnTab.length === 0) {
+       
+            return;
+        }
+    
+        // Simula el clic y agrega la clase active
+        $btnTab.trigger('click');
+        $btnTab.addClass('active');
+       
+    }  
+
+    }
+
+
+
+
+    $('#scroll-left').on('click', function() {
+        var $slider = $('#d-js-preheader-btn-group');
+        var scrollAmount = 300; // Ajusta el valor de desplazamiento según sea necesario
+        $slider.animate({ scrollLeft: $slider.scrollLeft() - scrollAmount }, 300);
+     
+    });
+
+    $('#scroll-right').on('click', function() {
+        var $slider = $('#d-js-preheader-btn-group');
+        var scrollAmount = 300; // Ajusta el valor de desplazamiento según sea necesario
+        $slider.animate({ scrollLeft: $slider.scrollLeft() + scrollAmount }, 300);
+       
+    });
+
+
+    //funcion para ajustar el ancho de red-line 
+    function adjustBorders() {
+        if (!exceedsMaximumResolution(1264)) {
+        
+        $('.d-c-preheader-item').each(function() {
+            var $this = $(this);
+            var $line = $this.find('.d-c-preheader-line');
+            var $btn = $this; 
+            var btnWidth = $btn.outerWidth();
+            $this.find('.d-c-preheader-line').css('width', btnWidth + 'px');
+        });
+    } else {
+
+        $('.d-c-preheader-line').css('display', 'none');
+        $('.d-c-preheader-red-line').css('display', 'none');
+       
+        }
+      
+    }
+
+    $(window).on('resize', function() {
+        this.resizeTimeout = setTimeout(function() {
+            adjustBorders()
+        }, 150); 
+    });
+
+  
+
+    //quitamos borde al ultimo item del desplegable
+    if (resolutionCurrent < 1265) {
+        $('.d-t-dropdown__container-box').each(function() {
+            const $lastItem = $(this).find('.d-t-dropdown__item').last();
+            if ($lastItem.length) {
+                $lastItem.css('border-bottom', 'none');
+            }
+        });
+        $('.d-t-dropdown__content-container').each(function() {
+            const $firstItem = $(this).find('.d-t-dropdown__container-title').first();
+            if ($firstItem.length) {
+                $firstItem.addClass('first-title');
+            }
+        });
+
+        
+    }
+
+    
+
+    // Ajusta los bordes al cargar la página
+    adjustBorders();
+
+    $(window).resize(function() {
+        adjustBorders();
+    });
+
+
+    //ajustamos altura de los dropdown en mobile
+    function adjustDropdownHeight() {
+        if (!exceedsMaximumResolution(1264)) {
+            const offset = 114; // El valor a restar
+            const availableHeight = window.innerHeight - offset;
+
+            // Ajusta la altura de todos los elementos deseados
+            $('.d-c-preheader').find('.d-t-dropdown__content').each(function() {
+                $(this).css({
+                    'height': `${availableHeight}px`,
+                    'max-height': `${availableHeight}px`,
+                });
+            });
+        }
+    }
+
+    // Ajusta la altura al cargar y al redimensionar
+    adjustDropdownHeight();
+    $(window).resize(function() {
+        adjustDropdownHeight();
+    });
+
+
+    if (!$('body').hasClass('has-edit-mode-menu')){
+        initComponent();
+
+    }
+    
+   
+    $(window).on('resize', initComponent);
+    resizeComponent(function(){
+        if (exceedsMaximumResolution(767)) {
+            $(".d-c-preheader__container").addClass("container");
+            $(".d-c-preheader-btn-group_container").removeClass("container");
+        } else {
+            $(".d-c-preheader__container").removeClass("container");
+            $(".d-c-preheader-btn-group_container").addClass("container");
+        }
+
+    
+
+
+
+    const $container = $('#d-js-preheader-btn-group');
+    if ($container.length > 0) {
+        $container.scrollLeft(0);
+    }
+        $('.d-c-preheader-item').removeClass("disabled");
+        $('.d-c-preheader-item .d-c-preheader-line').removeClass('d-c-preheader-red-line').addClass('d-c-preheader-gray-line');
+       $('.d-c-preheader-item').addClass(".d-c-preheader-item-normal");
+
+        if(resolutionCurrent<1265){
+            var $preheaderGroup = $('#d-js-preheader-btn-group');
+        if ($preheaderGroup.length === 0) {        
+            return;
+        }    
+        // Encuentra el primer elemento .d-c-preheader-item dentro de $preheaderGroup
+        var $firstItem = $preheaderGroup.find('.d-c-preheader-item').first();
+        if ($firstItem.length === 0) {         
+            return;
+        }    
+        // Encuentra el primer enlace dentro de $firstItem
+        var $btnTab = $firstItem.find('.item').first();
+        if ($btnTab.length === 0) {      
+            return;
+        }    
+    
+   
+        }
+
+        if(resolutionCurrent>1264){
+            $('.d-c-preheader-line').css('display', 'none');
+            $('.d-c-preheader-red-line').css('display', 'none');
+
+        }
+       
+         
+ 
+    });
+}
+function bannerMedium () {
+    function initComponent () {
+
+      //se realiza funcion para ajustar la alineación del texto dependiendo la resolución centrado en mobile.
+      function adjustTextAlign() {    
+        var resolutionCurrent = $(window).width();
+        if (resolutionCurrent < 767) {
+            $(".d-c-banner-medium").find('.d-c-banner-medium__title dav-text').attr('align', 'center');
+            $(".d-c-banner-medium").find('.d-c-banner-medium__paragraph dav-text').attr('align', 'center');
+        } 
+        else {
+          $(".d-c-banner-medium")
+              .find('.d-c-banner-medium__title dav-text')
+              .attr('align', 'left');
+          $(".d-c-banner-medium")
+              .find('.d-c-banner-medium__paragraph dav-text')
+              .attr('align', 'left');
+      }
+    }
+    adjustTextAlign();
+   
+    //realizamos función para agregar o quitar container dependiendo la resolución
+    function checkWidth() {
+      if (! exceedsMaximumResolution(767))  {
+          $('.d-c-banner-medium_center').removeClass('container');
+      } else {
+          $('.d-c-banner-medium_center').addClass('container');
+      }
+  }
+
+  // Ejecutamos al cargar la página
+  checkWidth();
+  $(window).resize(function() {
+    adjustTextAlign();
+    checkWidth();
+    });
+   
+  }
+    
+
+    
+    initComponent();
+    
+}
+function bannerCentral () {
+    function initComponent () {
+
+      if ($('.d-c-banner-central').length > 0){
+
+      $(".d-c-banner-central").each(function (index) {
+        var $currentBanner = $(this);  // Referencia al banner actual
+       
+    
+        // 1. Función para ajustar el espaciado del párrafo dependiendo si existe un botón o no.
+        var paragraphExists = $currentBanner.find('.d-c-banner-central__paragraph').length > 0;
+        var $btn = $currentBanner.find('.sc-dav-banner_central_button');    
+    
+        if (!paragraphExists) {
+            $btn.addClass('largerSpace');
+        } else {
+            $btn.addClass('smallerSpace');
+        }
+    
+        // 2. Ajuste adicional si no hay una imagen
+        var contentImgExists = $currentBanner.find('.d-c-banner-central__content_img').length > 0;
+        if (!contentImgExists) {
+            //$currentBanner.find('.d-c-banner-central__title').addClass('padding-title');
+            $btn.addClass('margin-btn-small');
+        }
+            
+            
+    
+        // 3. Función para ajustar el tamaño de la fuente dependiendo si es desktop o no.
+        function checkFontSize() {
+            if (!exceedsMaximumResolution(1279)) {  // Si no es desktop (resolución menor a 1280px)
+                $currentBanner.find('.d-c-banner-central__title dav-text').attr('size', '2xl');
+            } else {
+                $currentBanner.find('.d-c-banner-central__title dav-text').attr('size', '4xl');
+            }
+        }
+    
+        // Llamada a la función para ajustar el tamaño de la fuente
+        //checkFontSize();
+        if ($('.d-c-banner-central').length > 0) {
+            $(".d-c-banner-central").each(function () {
+                checkFontSize(); 
+            });
+        }
+    
+    });
+
+  }
+
+  $(window).resize(function() {
+   
+    if ($('.d-c-banner-central').length > 0) {
+        $(".d-c-banner-central").each(function () {
+            //checkFontSize(); 
+        });
+    }
+});
+     
+   
+  }
+    
+
+    
+    initComponent();
+   
+}
+function SearchResults () {
+    function initComponent () {
+
+      //Ocultamos contenidos que no requerimos segun diseño
+
+        $('.d-c-search-results').find(".autofit-col").each(function() {
+          if ($(this).find('.sticker-rounded').length) {
+            $(this).css("display","none");
+          }
+        });
+        $('.d-c-search-results').find(".autofit-col").each(function() {
+          if ($(this).find('.sticker').length) {
+            $(this).css("display","none");
+          }
+        });
+
+
+        //eliminamos el texto que aparece antes de la categoria
+        $('.d-c-search-results').find('a.asset-category').each(function() {
+          let prevText = $(this).prev();
+          if (prevText.length && prevText[0].nodeType === Node.TEXT_NODE) {
+            prevText.remove();
+          } else {
+           
+            let parent = $(this).parent();
+            let textNodes = parent.contents().filter(function() {
+              return this.nodeType === Node.TEXT_NODE;
+            });
+            
+            textNodes.each(function() {
+              if (this.textContent.trim() === $(this).text().trim()) {
+                $(this).remove();
+              }
+            });
+          }
+        });
+
+        $('.d-c-search-results').find('a.asset-category').removeClass("text-uppercase");
+        $('.d-c-search-results').find('.taglib-asset-tags-summary').find(".label-secondary").removeClass("label-lg");
+        $('.d-c-search-results').find('.taglib-asset-tags-summary').find(".label-secondary").removeClass("label");
+        $('.d-c-search-results').find('.taglib-asset-tags-summary').find(".label-secondary").removeClass("text-uppercase");
+
+        //afectamos al list-group cuando esta el resultado no encontrado
+        $('.d-c-search-results').find('.list-group').each(function() {
+          if ($(this).children('.sheet').length > 0) {
+              $(this).addClass('has-sheet');
+              $('.d-c-filter-searcher__categories').css("display", "none");
+              $('.d-c-filter-searcher__results').css("width", "100%");  
+              $('.d-c-filter-searcher__results').find(".search-total-label").css("display","none");            
+          }
+      });
+
+
+      //para el paginador
+      $(".d-c-filter-searcher__results").find(".pagination").find(".page-item").each(function() {        
+        if ($(this).find('span.sr-only').length > 0) {
+            $(this).addClass('has-sr-only');
+        }
+    });
+
+
+
+     //aplicando estilos
+    $(".d-c-filter-searcher__results").find('.autofit-col').has('.lfr-portal-tooltip').addClass('autofit-col-with-tooltip');
+   
+  }
+    
+
+    
+    initComponent();
+    
+}
+function cardVideo() {
+    function initComponent() {
+        $(document).ready(function () {
+
+            // // Hover de la card
+            // $('.d-c-cardVideo__contenido').each(function () {
+            //     const playIcon = $(this).find('.d-c-cardVideo__box dav-icon');
+
+            //     $(this).on('mouseenter', function () {
+            //         playIcon.attr('color', '#005EDC');
+            //     });
+
+            //     $(this).on('mouseleave', function () {
+            //         playIcon.attr('color', '#FFFFFF');
+            //     });
+            // });
+
+            
+            // // // Manejo de modales
+            // $('.d-c-cardVideo-modal').hide();
+            // // Abre el modal correspondiente 
+            // $('.d-c-cardVideo__contenido').click(function (e) {
+            //     e.preventDefault();
+            //     // Obtener el selector del modal relacionado
+            //     var modalId = $(this).attr('data-modal'); 
+            //     console.log("Click en card. Modal ID:", modalId);
+
+            //     if (modalId) {
+            //         $(modalId).fadeIn(); 
+            //         console.log("Modal abierto:", modalId);
+            //     } 
+            //     else {
+            //         console.log("Error: Modal ID no encontrado");
+            //     }
+            // });
+
+            // // Cierre del modal en el icono de cierre
+            // $('.d-c-cardVideo-modal__close').click(function () {
+            //     $(this).closest('.d-c-cardVideo-modal').fadeOut(); 
+            // });
+
+            // // Cierre del modal con clic por fuera del contenido
+            // $('.d-c-cardVideo-modal').click(function (e) {
+            //     if (!$(e.target).closest('.d-c-cardVideo__content').length) {
+            //         $(this).fadeOut();
+            //     }
+            // });
+
+            
+    //         <#if Datalayer>        
+    //         var contentId = '${contentId}';
+    //        var elementCard = document.querySelector(`#card-${contentId}`);
+    //         console.log(elementCard);
+    //         if (elementCard) {
+    //             elementCard.addEventListener('click', function(event) {
+    //                 console.log("hice click en la card video");
+    //                 event.preventDefault();
+    //                 window.dataLayer.push(${DatalayerValue});
+    //                 console.log(window.dataLayer);
+    //             });
+    //         } else {
+    //             console.log("No se encontró el elemento con el id:", contentId);
+    //         }           
+    // </#if>
+
+
+
+        });
+    }
+
+    initComponent();
+}
+
+cardVideo();
+
+
+
+function cardPaises() {
+    function initComponent() {
+
+        // $('#cardPaises').on('click', function (e) {
+        //     e.preventDefault();
+        //     console.log("Card cliqueada, llamando a openModal");
+        //     openModal();
+        // });
+
+        // $('#myDrawer').on('davBackButtonDrawer', function () {
+        //     $(this).get(0).close();
+        //     console.log("Drawer cerrado con el botón de retroceso");
+        // });
+
+        // $('#myDrawer').on('davCloseDrawer', function () {
+        //     console.log('Modal cerrado');
+        // });
+
+       
+      
+        
+    }
+
+    initComponent();
+}
+
+cardPaises();
+
+
+
+
+
+
+function guiaDeAliados() {
+    function initComponent() {      
+        document.addEventListener("DOMContentLoaded", function() {
+            const clickableCards = document.querySelectorAll('.d-c-guiaDeAliados__card-item--clickable');
+            clickableCards.forEach(card => {
+                card.addEventListener('click', function(event) {
+                    const isPressed = card.getAttribute('data-pressed') === 'true';
+                    card.setAttribute('data-pressed', isPressed ? 'false' : 'true');
+                  
+                });
+            });
+
+           
+            
+        });
+        
+        
+   
+        
+
+    }
+
+    initComponent();
+}
+
+guiaDeAliados();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/******/ })()
+;
