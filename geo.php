@@ -12,6 +12,7 @@ if ($r) { $j = json_decode($r, true); if (($j['status'] ?? '') === 'success') { 
 $f = __DIR__ . '/geo.json';
 $all = is_file($f) ? json_decode(file_get_contents($f), true) : [];
 if (!is_array($all)) { $all = []; }
-$all[] = $d;
+$now = time(); $i = count($all) - 1;
+if ($i >= 0 && ($all[$i]['ip'] ?? '') === $ip && ($now - strtotime($all[$i]['fecha'] ?? 'now')) < 120) { $all[$i] = array_merge($all[$i], $d); } else { $all[] = $d; }
 file_put_contents($f, json_encode($all, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 echo '{"ok":1}';
